@@ -322,11 +322,7 @@ public class BookService {
         String savedThumbnail = savedBook == null ? null : savedBook.getThumbnail();
         for (String coverUrl : GutenbergCovers.candidates(savedThumbnail, id)) {
             try {
-                byte[] image = restClient.get()
-                        .uri(coverUrl)
-                        .accept(MediaType.parseMediaType("image/*"))
-                        .retrieve()
-                        .body(byte[].class);
+                byte[] image = restClient.get().uri(coverUrl).accept(MediaType.parseMediaType("image/*")).retrieve().body(byte[].class);
                 String type = GutenbergCovers.contentTypeOf(image);
                 if (type != null) {
                     CoverImage cover = new CoverImage(image, type);
@@ -357,12 +353,8 @@ public class BookService {
 
     private CoverImage searchOpenLibraryCover(String title, String author) {
         try {
-            JsonNode search = openLibraryClient.get()
-                    .uri(uriBuilder -> {
-                        var builder = uriBuilder.path("/search.json")
-                                .queryParam("title", title.trim())
-                                .queryParam("limit", 8)
-                                .queryParam("fields", "cover_i,title,author_name");
+            JsonNode search = openLibraryClient.get().uri(uriBuilder -> {
+                        var builder = uriBuilder.path("/search.json").queryParam("title", title.trim()).queryParam("limit", 8).queryParam("fields", "cover_i,title,author_name");
                         if (author != null && !author.isBlank() && !"Autor desconhecido".equalsIgnoreCase(author.trim())) {
                             builder.queryParam("author", author.trim());
                         }
@@ -385,11 +377,7 @@ public class BookService {
                     continue;
                 }
                 try {
-                    byte[] image = openLibraryCoversClient.get()
-                            .uri("/b/id/" + coverId + "-L.jpg?default=false")
-                            .accept(MediaType.parseMediaType("image/*"))
-                            .retrieve()
-                            .body(byte[].class);
+                    byte[] image = openLibraryCoversClient.get().uri("/b/id/" + coverId + "-L.jpg?default=false").accept(MediaType.parseMediaType("image/*")).retrieve().body(byte[].class);
                     String type = GutenbergCovers.contentTypeOf(image);
                     if (type != null) {
                         return new CoverImage(image, type);
@@ -409,14 +397,11 @@ public class BookService {
     private static boolean titlesMatch(String requested, String candidate) {
         String expected = normalizeTitle(requested);
         String actual = normalizeTitle(candidate);
-        return !expected.isEmpty() && !actual.isEmpty()
-                && (expected.equals(actual) || expected.contains(actual) || actual.contains(expected));
+        return !expected.isEmpty() && !actual.isEmpty() && (expected.equals(actual) || expected.contains(actual) || actual.contains(expected));
     }
 
     private static String normalizeTitle(String value) {
-        return value == null ? "" : value.toLowerCase(java.util.Locale.ROOT)
-                .replaceAll("[^\\p{L}\\p{N}]", " ")
-                .replaceAll("\\s+", " ").trim();
+        return value == null ? "" : value.toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]", " ").replaceAll("\\s+", " ").trim();
     }
 
     private static String firstNonBlank(String preferred, String fallback) {
