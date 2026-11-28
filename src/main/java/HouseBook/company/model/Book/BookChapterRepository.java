@@ -22,6 +22,9 @@ public interface BookChapterRepository extends JpaRepository<BookChapter, Long> 
 
     long countByBookId(Long bookId);
 
+    @Query("select count(c) from BookChapter c where c.book.id = :bookId and c.content is not null and length(trim(c.content)) > 0")
+    long countReadableByBookId(@Param("bookId") Long bookId);
+
     /**
      * DELETE em massa, executado na hora. Um deleteBy derivado só apaga no flush, depois dos INSERTs,
      * o que viola a chave única (book_id, chapter_number) ao substituir o conteúdo de um livro.
