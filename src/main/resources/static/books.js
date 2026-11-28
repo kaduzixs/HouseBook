@@ -687,6 +687,9 @@
             return reader.cache.get(number);
         }
         const chapter = await request(`${READER_API}/${encodeURIComponent(reader.userBookId)}/chapters/${number}`);
+        if (!chapter || typeof chapter.content !== 'string' || !chapter.content.trim()) {
+            throw new Error('O servidor não retornou o texto deste capítulo. Tente novamente ou importe um arquivo TXT.');
+        }
         reader.cache.set(number, chapter);
         return chapter;
     }
@@ -708,7 +711,9 @@
                 return;
             }
             reader.index = index;
-            renderChapter(chapter, paragraph);
+            if (!renderChapter(chapter, paragraph)) {
+                return;
+            }
             renderChapterList();
             updatePagination();
             updateProgressBar();
@@ -724,14 +729,23 @@
     }
 
     function renderChapter(chapter, paragraph) {
+        const content = typeof chapter?.content === 'string' ? chapter.content : '';
+        if (!content.trim()) {
+            showReaderEmpty(
+                'O texto deste capítulo não foi recebido',
+                'O catálogo pode não ter entregado o conteúdo integral. Tente abrir novamente ou importe um arquivo TXT.',
+                { error: true },
+            );
+            return false;
+        }
         setReaderLoading(false);
         $('#reader-empty').hidden = true;
         readerContent.hidden = false;
         $('#reader-chapter-label').textContent = `CAPÍTULO ${chapter.chapterNumber} DE ${reader.chapters.length}`;
-        $('#reader-chapter-title').textContent = chapter.title;
+        $('#reader-chapter-title').textContent = chapter.title || `Capítulo ${chapter.chapterNumber}`;
 
         const fragment = document.createDocumentFragment();
-        String(chapter.content || '').split(/\n{2,}/).forEach((text, position) => {
+        content.split(/\n{2,}/).forEach((text, position) => {
             const element = document.createElement('p');
             element.dataset.index = position;
             element.textContent = text;
@@ -751,6 +765,7 @@
                 }
             });
         }
+        return true;
     }
 
     function schedulePrefetch(index) {
@@ -1135,10 +1150,20 @@
             event.currentTarget.textContent = enable ? 'Desativar alto contraste' : 'Ativar alto contraste';
         });
 
+        const houseAnimals = { forest: '🐍', ember: '🦁', violet: '🦅', ocean: '🦡' };
+        const heroHouseAnimal = $('#hero-house-animal');
+        const syncHouseAnimal = theme => {
+            if (heroHouseAnimal) heroHouseAnimal.textContent = houseAnimals[theme] || '✦';
+        };
+        const selectedHouse = document.documentElement.dataset.theme || savedTheme || 'forest';
+        syncHouseAnimal(selectedHouse);
         document.querySelectorAll('[data-theme-choice]').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selectedHouse));
             button.addEventListener('click', () => {
-                document.documentElement.dataset.theme = button.dataset.themeChoice;
-                localStorage.setItem('housebook.site.theme', button.dataset.themeChoice);
+                const theme = button.dataset.themeChoice;
+                document.documentElement.dataset.theme = theme;
+                localStorage.setItem('housebook.site.theme', theme);
+                syncHouseAnimal(theme);
                 document.querySelectorAll('[data-theme-choice]').forEach(other => {
                     other.setAttribute('aria-pressed', String(other === button));
                 });
