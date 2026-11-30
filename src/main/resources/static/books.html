@@ -1,184 +1,878 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="forest" data-font="normal">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101d16"><meta name="description" content="HouseBook — seu refúgio literário.">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101d16">
+    <meta name="description" content="HouseBook — seu refúgio literário.">
+
     <title>HouseBook | Biblioteca de Hogwarts</title>
-    <link rel="stylesheet" href="/books.css"><script src="/books.js" defer></script>
+
+    <link rel="stylesheet" href="/books.css">
+
+    <script src="/books.js" defer></script>
+    <script src="/books-theme.js" defer></script>
 </head>
+
 <body>
+
 <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+
+<!-- AMBIENTAÇÃO -->
 <div class="forest-scene" aria-hidden="true">
-    <div class="moon"></div><div class="mist mist-one"></div><div class="mist mist-two"></div>
-    <div class="tree tree-left"></div><div class="tree tree-right"></div>
-    <div class="firefly firefly-one"></div><div class="firefly firefly-two"></div><div class="firefly firefly-three"></div>
-    <div class="floating-book floating-book-one">✦</div><div class="floating-book floating-book-two">▤</div>
-    <div class="floating-book floating-book-three">✧</div><div class="floating-book floating-book-four">▣</div>
+    <div class="moon"></div>
+    <div class="mist mist-one"></div>
+    <div class="mist mist-two"></div>
+
+    <div class="tree tree-left"></div>
+    <div class="tree tree-right"></div>
+
+    <div class="firefly firefly-one"></div>
+    <div class="firefly firefly-two"></div>
+    <div class="firefly firefly-three"></div>
+
+    <div class="floating-book floating-book-one">✦</div>
+    <div class="floating-book floating-book-two">▤</div>
+    <div class="floating-book floating-book-three">✧</div>
+    <div class="floating-book floating-book-four">▣</div>
 </div>
+
+<!-- CABEÇALHO -->
 <header class="topbar">
-    <a class="brand" href="/books.html" aria-label="HouseBook início"><span class="brand-mark">▣</span><span>House<span>Book</span></span></a>
+
+    <a class="brand" href="/books.html" aria-label="HouseBook início">
+        <span class="brand-mark">▣</span>
+        <span>House<span>Book</span></span>
+    </a>
+
     <nav class="main-nav" aria-label="Navegação principal">
-        <button class="nav-link" data-view="library" type="button">Minha biblioteca</button>
-        <button class="nav-link active" data-view="discover" type="button">Início / Descobrir</button>
-        <button class="nav-link" data-view="history" type="button">Histórico</button>
+        <button class="nav-link" data-view="library" type="button">
+            Minha biblioteca
+        </button>
+
+        <button class="nav-link active" data-view="discover" type="button">
+            Início / Descobrir
+        </button>
+
+        <button class="nav-link" data-view="history" type="button">
+            Histórico
+        </button>
     </nav>
+
     <div class="topbar-tools">
+
         <form id="global-search-form" class="global-search" role="search">
-            <span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Buscar livros, autores..." aria-label="Buscar livros e autores">
+            <span aria-hidden="true">⌕</span>
+
+            <input
+                id="global-search"
+                type="search"
+                placeholder="Buscar livros, autores..."
+                aria-label="Buscar livros e autores"
+            >
+
             <button type="submit" aria-label="Pesquisar">↵</button>
         </form>
-        <button id="access-toggle" class="tool-button" type="button" aria-expanded="false" aria-controls="access-panel" title="Acessibilidade">◐</button>
+
+        <button
+            id="access-toggle"
+            class="tool-button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="access-panel"
+            title="Acessibilidade"
+        >◐</button>
+
         <div class="profile-menu-wrap">
-            <button id="profile-menu-toggle" class="profile-trigger" type="button" aria-expanded="false" aria-controls="profile-menu">
-                <span class="avatar"><img id="profile-photo" alt="" hidden><span id="profile-initial">H</span></span>
-                <span class="profile-trigger-copy"><strong id="profile-name">Aventureiro</strong><small>Minha conta</small></span><span class="chevron">⌄</span>
+
+            <button
+                id="profile-menu-toggle"
+                class="profile-trigger"
+                type="button"
+                aria-expanded="false"
+                aria-controls="profile-menu"
+            >
+                <span class="avatar">
+                    <img id="profile-photo" alt="" hidden>
+                    <span id="profile-initial">H</span>
+                </span>
+
+                <span class="profile-trigger-copy">
+                    <strong id="profile-name">Aventureiro</strong>
+                    <small>Minha conta</small>
+                </span>
+
+                <span class="chevron">⌄</span>
             </button>
+
             <div class="profile-menu" id="profile-menu" hidden>
-                <div class="menu-user"><strong id="menu-profile-name">Aventureiro</strong><small id="profile-email">Sua biblioteca</small></div>
-                <button type="button" id="edit-profile-button">✎ Editar perfil</button>
-                <button type="button" id="menu-access-button">◐ Acessibilidade</button>
-                <button type="button" id="logout-button" class="logout-option">↗ Sair da conta</button>
+
+                <div class="menu-user">
+                    <strong id="menu-profile-name">Aventureiro</strong>
+                    <small id="profile-email">Sua biblioteca</small>
+                </div>
+
+                <button type="button" id="edit-profile-button">
+                    ✎ Editar perfil
+                </button>
+
+                <button type="button" id="menu-access-button">
+                    ◐ Acessibilidade
+                </button>
+
+                <button
+                    type="button"
+                    id="logout-button"
+                    class="logout-option"
+                >
+                    ↗ Sair da conta
+                </button>
+
             </div>
         </div>
     </div>
 </header>
 
-<aside class="access-panel" id="access-panel" hidden aria-label="Opções de acessibilidade">
-    <div class="panel-heading"><div><span class="eyebrow">PREFERÊNCIAS</span><h2>Ajuste sua experiência</h2></div><button id="close-access" class="icon-button" type="button" aria-label="Fechar">×</button></div>
-    <div class="access-group"><span class="control-label">Tamanho do texto</span><div class="segmented"><button type="button" data-font-choice="normal" aria-pressed="true">Padrão</button><button type="button" data-font-choice="large" aria-pressed="false">Maior A+</button></div></div>
-    <div class="access-group"><span class="control-label">Aparência</span><button class="contrast-button" id="appearance-toggle" type="button" aria-pressed="false">Ativar modo claro</button></div>
-    <div class="access-group"><span class="control-label">Contraste</span><button id="contrast-toggle" class="contrast-button" type="button" aria-pressed="false">Ativar alto contraste</button></div>
-    <div class="access-group house-selection-group"><span class="control-label">Escolha sua casa</span><p class="house-selection-hint">Selecione seu brasão para vestir a biblioteca com as cores da sua casa.</p><div class="house-choice-grid" role="group" aria-label="Escolher casa de Hogwarts">
-        <button class="house-card house-slytherin" data-theme-choice="forest" type="button" aria-label="Sonserina, serpente, verde e prata" aria-pressed="true"><span class="house-card-art"><span class="house-crest" aria-hidden="true">🐍</span><span class="house-wand" aria-hidden="true">🪄</span><span class="house-spark" aria-hidden="true">✦</span></span><strong>Sonserina</strong><small>Serpente · Astúcia</small><span class="house-palette">Verde &amp; prata</span></button>
-        <button class="house-card house-gryffindor" data-theme-choice="ember" type="button" aria-label="Grifinória, leão, vermelho e dourado" aria-pressed="false"><span class="house-card-art"><span class="house-crest" aria-hidden="true">🦁</span><span class="house-wand" aria-hidden="true">🪄</span><span class="house-spark" aria-hidden="true">✦</span></span><strong>Grifinória</strong><small>Leão · Coragem</small><span class="house-palette">Vermelho &amp; ouro</span></button>
-        <button class="house-card house-ravenclaw" data-theme-choice="violet" type="button" aria-label="Corvinal, águia, azul e bronze" aria-pressed="false"><span class="house-card-art"><span class="house-crest" aria-hidden="true">🦅</span><span class="house-wand" aria-hidden="true">🪄</span><span class="house-spark" aria-hidden="true">✦</span></span><strong>Corvinal</strong><small>Águia · Sabedoria</small><span class="house-palette">Azul &amp; bronze</span></button>
-        <button class="house-card house-hufflepuff" data-theme-choice="ocean" type="button" aria-label="Lufa-Lufa, texugo, amarelo e preto" aria-pressed="false"><span class="house-card-art"><span class="house-crest" aria-hidden="true">🦡</span><span class="house-wand" aria-hidden="true">🪄</span><span class="house-spark" aria-hidden="true">✦</span></span><strong>Lufa-Lufa</strong><small>Texugo · Lealdade</small><span class="house-palette">Amarelo &amp; preto</span></button>
-    </div></div>
-    <div class="access-group color-picker-group">
-        <span class="control-label">Cores genéricas</span>
-        <div class="generic-color-options" role="group" aria-label="Escolher cor principal">
-            <button class="generic-color-swatch" style="--swatch:#ec8fbd" data-color-choice="pink" type="button" aria-label="Rosa" title="Rosa" aria-pressed="false"></button>
-            <button class="generic-color-swatch" style="--swatch:#e05252" data-color-choice="red" type="button" aria-label="Vermelho" title="Vermelho" aria-pressed="false"></button>
-            <button class="generic-color-swatch" style="--swatch:#ed9848" data-color-choice="orange" type="button" aria-label="Laranja" title="Laranja" aria-pressed="false"></button>
-            <button class="generic-color-swatch" style="--swatch:#e6c64e" data-color-choice="yellow" type="button" aria-label="Amarelo" title="Amarelo" aria-pressed="false"></button>
-            <button class="generic-color-swatch" style="--swatch:#72ad65" data-color-choice="green" type="button" aria-label="Verde" title="Verde" aria-pressed="false"></button>
-            <button class="generic-color-swatch" style="--swatch:#5799df" data-color-choice="blue" type="button" aria-label="Azul" title="Azul" aria-pressed="false"></button>
-            <button class="generic-color-swatch" style="--swatch:#9a78d5" data-color-choice="purple" type="button" aria-label="Roxo" title="Roxo" aria-pressed="false"></button>
-            <button class="generic-color-swatch" style="--swatch:#48bfc3" data-color-choice="cyan" type="button" aria-label="Ciano" title="Ciano" aria-pressed="false"></button>
-            <button class="generic-color-swatch" style="--swatch:#aeb5bf" data-color-choice="black" type="button" aria-label="Preto" title="Preto" aria-pressed="false"></button>
-            <button class="generic-color-swatch" style="--swatch:#ffffff" data-color-choice="white" type="button" aria-label="Branco" title="Branco" aria-pressed="false"></button>
+<!-- ACESSIBILIDADE -->
+<aside
+    class="access-panel"
+    id="access-panel"
+    hidden
+    aria-label="Opções de acessibilidade"
+>
+
+    <div class="panel-heading">
+        <div>
+            <span class="eyebrow">PREFERÊNCIAS</span>
+            <h2>Ajuste sua experiência</h2>
         </div>
-        <button id="reset-generic-color" class="reset-color-button" type="button">Usar cor do tema</button>
+
+        <button
+            id="close-access"
+            class="icon-button"
+            type="button"
+            aria-label="Fechar"
+        >×</button>
+    </div>
+
+    <div class="access-group">
+        <span class="control-label">Tamanho do texto</span>
+
+        <div class="segmented">
+            <button type="button" data-font-choice="normal" aria-pressed="true">
+                Padrão
+            </button>
+
+            <button type="button" data-font-choice="large" aria-pressed="false">
+                Maior A+
+            </button>
+        </div>
+    </div>
+
+    <div class="access-group">
+        <span class="control-label">Aparência</span>
+
+        <button
+            class="contrast-button"
+            id="appearance-toggle"
+            type="button"
+            aria-pressed="false"
+        >
+            Ativar modo claro
+        </button>
+    </div>
+
+    <div class="access-group">
+        <span class="control-label">Contraste</span>
+
+        <button
+            id="contrast-toggle"
+            class="contrast-button"
+            type="button"
+            aria-pressed="false"
+        >
+            Ativar alto contraste
+        </button>
+    </div>
+
+    <!-- CASAS DE HOGWARTS -->
+    <div class="access-group house-selection-group">
+
+        <span class="control-label">Escolha sua casa</span>
+
+        <p class="house-selection-hint">
+            Selecione seu brasão para vestir a biblioteca com as cores da sua casa.
+        </p>
+
+        <div class="house-choice-grid" role="group" aria-label="Escolher casa de Hogwarts">
+
+            <button
+                class="house-card house-slytherin"
+                data-theme-choice="forest"
+                type="button"
+                aria-label="Sonserina, serpente, verde e prata"
+                aria-pressed="true"
+            >
+                <span class="house-card-art">
+                    <span class="house-crest" aria-hidden="true">🐍</span>
+                    <span class="house-wand" aria-hidden="true">🪄</span>
+                    <span class="house-spark" aria-hidden="true">✦</span>
+                </span>
+
+                <strong>Sonserina</strong>
+                <small>Serpente · Astúcia</small>
+                <span class="house-palette">Verde &amp; prata</span>
+            </button>
+
+            <button
+                class="house-card house-gryffindor"
+                data-theme-choice="ember"
+                type="button"
+                aria-label="Grifinória, leão, vermelho e dourado"
+                aria-pressed="false"
+            >
+                <span class="house-card-art">
+                    <span class="house-crest" aria-hidden="true">🦁</span>
+                    <span class="house-wand" aria-hidden="true">🪄</span>
+                    <span class="house-spark" aria-hidden="true">✦</span>
+                </span>
+
+                <strong>Grifinória</strong>
+                <small>Leão · Coragem</small>
+                <span class="house-palette">Vermelho &amp; ouro</span>
+            </button>
+
+            <button
+                class="house-card house-ravenclaw"
+                data-theme-choice="violet"
+                type="button"
+                aria-label="Corvinal, águia, azul e bronze"
+                aria-pressed="false"
+            >
+                <span class="house-card-art">
+                    <span class="house-crest" aria-hidden="true">🦅</span>
+                    <span class="house-wand" aria-hidden="true">🪄</span>
+                    <span class="house-spark" aria-hidden="true">✦</span>
+                </span>
+
+                <strong>Corvinal</strong>
+                <small>Águia · Sabedoria</small>
+                <span class="house-palette">Azul &amp; bronze</span>
+            </button>
+
+            <button
+                class="house-card house-hufflepuff"
+                data-theme-choice="ocean"
+                type="button"
+                aria-label="Lufa-Lufa, texugo, amarelo e preto"
+                aria-pressed="false"
+            >
+                <span class="house-card-art">
+                    <span class="house-crest" aria-hidden="true">🦡</span>
+                    <span class="house-wand" aria-hidden="true">🪄</span>
+                    <span class="house-spark" aria-hidden="true">✦</span>
+                </span>
+
+                <strong>Lufa-Lufa</strong>
+                <small>Texugo · Lealdade</small>
+                <span class="house-palette">Amarelo &amp; preto</span>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- CORES PERSONALIZADAS -->
+    <div class="access-group color-picker-group">
+
+        <span class="control-label">Cores genéricas</span>
+
+        <div class="generic-color-options" role="group" aria-label="Escolher cor principal">
+
+            <button class="generic-color-swatch" style="--swatch:#ec8fbd" data-color-choice="pink" type="button" aria-label="Rosa" title="Rosa" aria-pressed="false"></button>
+
+            <button class="generic-color-swatch" style="--swatch:#e05252" data-color-choice="red" type="button" aria-label="Vermelho" title="Vermelho" aria-pressed="false"></button>
+
+            <button class="generic-color-swatch" style="--swatch:#ed9848" data-color-choice="orange" type="button" aria-label="Laranja" title="Laranja" aria-pressed="false"></button>
+
+            <button class="generic-color-swatch" style="--swatch:#e6c64e" data-color-choice="yellow" type="button" aria-label="Amarelo" title="Amarelo" aria-pressed="false"></button>
+
+            <button class="generic-color-swatch" style="--swatch:#72ad65" data-color-choice="green" type="button" aria-label="Verde" title="Verde" aria-pressed="false"></button>
+
+            <button class="generic-color-swatch" style="--swatch:#5799df" data-color-choice="blue" type="button" aria-label="Azul" title="Azul" aria-pressed="false"></button>
+
+            <button class="generic-color-swatch" style="--swatch:#9a78d5" data-color-choice="purple" type="button" aria-label="Roxo" title="Roxo" aria-pressed="false"></button>
+
+            <button class="generic-color-swatch" style="--swatch:#48bfc3" data-color-choice="cyan" type="button" aria-label="Ciano" title="Ciano" aria-pressed="false"></button>
+
+            <button class="generic-color-swatch" style="--swatch:#aeb5bf" data-color-choice="black" type="button" aria-label="Preto" title="Preto" aria-pressed="false"></button>
+
+            <button class="generic-color-swatch" style="--swatch:#ffffff" data-color-choice="white" type="button" aria-label="Branco" title="Branco" aria-pressed="false"></button>
+
+        </div>
+
+        <button
+            id="reset-generic-color"
+            class="reset-color-button"
+            type="button"
+        >
+            Usar cor do tema
+        </button>
+
     </div>
 </aside>
 
+<!-- CONTEÚDO PRINCIPAL -->
 <main id="main-content" class="container">
+
+    <!-- HERO -->
     <section class="hero-section">
-        <div class="hero-copy"><p class="eyebrow">BIBLIOTECA DE HOGWARTS</p><h1>Um mundo inteiro <em>entre páginas.</em></h1><p>Explore as estantes mágicas, descubra novas histórias e retome sua leitura de onde parou. Que sua próxima aventura comece aqui.</p><div class="hero-note"><span>❧</span> “A biblioteca é o coração de toda grande aventura.”</div></div>
-        <div class="hero-art" aria-hidden="true"><div class="orb"></div><div class="hero-book hero-book-back"></div><div class="hero-book hero-book-front"><span>HB</span></div><span class="hero-house-animal" id="hero-house-animal">🐍</span><span class="hero-star star-a">✦</span><span class="hero-star star-b">✧</span><span class="hero-star star-c">·</span></div>
+
+        <div class="hero-copy">
+            <p class="eyebrow">BIBLIOTECA DE HOGWARTS</p>
+
+            <h1>
+                Um mundo inteiro
+                <em>entre páginas.</em>
+            </h1>
+
+            <p>
+                Explore as estantes mágicas, descubra novas histórias
+                e retome sua leitura de onde parou.
+                Que sua próxima aventura comece aqui.
+            </p>
+
+            <div class="hero-note">
+                <span>❧</span>
+                “A biblioteca é o coração de toda grande aventura.”
+            </div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+            <div class="orb"></div>
+            <div class="hero-book hero-book-back"></div>
+
+            <div class="hero-book hero-book-front">
+                <span>HB</span>
+            </div>
+
+            <span class="hero-house-animal" id="hero-house-animal">🐍</span>
+
+            <span class="hero-star star-a">✦</span>
+            <span class="hero-star star-b">✧</span>
+            <span class="hero-star star-c">·</span>
+        </div>
+
     </section>
 
+    <!-- ESTATÍSTICAS -->
     <section class="stats-grid" aria-label="Resumo da biblioteca">
-        <article class="stat-card"><span class="stat-icon">▤</span><div><span class="stat-label">Na biblioteca</span><strong id="total-books">—</strong><small>obras guardadas</small></div></article>
-        <article class="stat-card"><span class="stat-icon">◷</span><div><span class="stat-label">Em andamento</span><strong id="reading-books">—</strong><small>jornadas abertas</small></div></article>
-        <article class="stat-card"><span class="stat-icon">✧</span><div><span class="stat-label">Concluídos</span><strong id="finished-books">—</strong><small>histórias vividas</small></div></article>
+
+        <article class="stat-card">
+            <span class="stat-icon">▤</span>
+
+            <div>
+                <span class="stat-label">Na biblioteca</span>
+                <strong id="total-books">—</strong>
+                <small>obras guardadas</small>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon">◷</span>
+
+            <div>
+                <span class="stat-label">Em andamento</span>
+                <strong id="reading-books">—</strong>
+                <small>jornadas abertas</small>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon">✧</span>
+
+            <div>
+                <span class="stat-label">Concluídos</span>
+                <strong id="finished-books">—</strong>
+                <small>histórias vividas</small>
+            </div>
+        </article>
+
     </section>
 
+    <!-- MINHA BIBLIOTECA -->
     <section class="content-section" id="library-view" hidden>
-        <div class="section-heading"><div><p class="eyebrow">SEU ACERVO</p><h2>Minha biblioteca</h2><p class="section-description">Seus livros reunidos em um só lugar.</p></div><button class="primary-button" id="discover-button" type="button"><span>＋</span> Encontrar livros</button></div>
-        <div class="toolbar"><div class="filter-tabs" role="group" aria-label="Filtrar livros"><button class="filter-button active" data-filter="all" type="button">Todos</button><button class="filter-button" data-filter="WANT_TO_READ" type="button">Não iniciados</button><button class="filter-button" data-filter="READING" type="button">Em andamento</button><button class="filter-button" data-filter="COMPLETED" type="button">Concluídos</button></div><label class="small-search"><span>⌕</span><input id="library-search" type="search" placeholder="Filtrar minha estante..." aria-label="Filtrar minha estante"></label></div>
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">SEU ACERVO</p>
+                <h2>Minha biblioteca</h2>
+                <p class="section-description">
+                    Seus livros reunidos em um só lugar.
+                </p>
+            </div>
+
+            <button class="primary-button" id="discover-button" type="button">
+                <span>＋</span> Encontrar livros
+            </button>
+        </div>
+
+        <div class="toolbar">
+
+            <div class="filter-tabs" role="group" aria-label="Filtrar livros">
+
+                <button class="filter-button active" data-filter="all" type="button">
+                    Todos
+                </button>
+
+                <button class="filter-button" data-filter="WANT_TO_READ" type="button">
+                    Não iniciados
+                </button>
+
+                <button class="filter-button" data-filter="READING" type="button">
+                    Em andamento
+                </button>
+
+                <button class="filter-button" data-filter="COMPLETED" type="button">
+                    Concluídos
+                </button>
+
+            </div>
+
+            <label class="small-search">
+                <span>⌕</span>
+                <input
+                    id="library-search"
+                    type="search"
+                    placeholder="Filtrar minha estante..."
+                    aria-label="Filtrar minha estante"
+                >
+            </label>
+
+        </div>
+
         <div id="library-grid" class="book-grid"></div>
-        <div id="library-empty" class="empty-state" hidden><span>✧</span><h3>Sua estante está esperando histórias.</h3><p>Pesquise um livro e adicione a primeira obra à sua biblioteca.</p><button class="primary-button" data-open-discover type="button">Descobrir livros</button></div>
+
+        <div id="library-empty" class="empty-state" hidden>
+            <span>✧</span>
+
+            <h3>Sua estante está esperando histórias.</h3>
+
+            <p>
+                Pesquise um livro e adicione a primeira obra à sua biblioteca.
+            </p>
+
+            <button class="primary-button" data-open-discover type="button">
+                Descobrir livros
+            </button>
+        </div>
+
     </section>
 
+    <!-- DESCOBRIR LIVROS -->
     <section class="content-section" id="discover-view">
-        <div class="section-heading"><div><p class="eyebrow">EXPLORE NOVOS UNIVERSOS</p><h2>Descobrir livros</h2><p class="section-description">Uma seleção de livros para explorar e adicionar à sua biblioteca.</p></div></div>
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">EXPLORE NOVOS UNIVERSOS</p>
+                <h2>Descobrir livros</h2>
+
+                <p class="section-description">
+                    Uma seleção de livros para explorar e adicionar à sua biblioteca.
+                </p>
+            </div>
+        </div>
+
         <form id="book-search-form" class="search-form">
+
             <div class="search-main">
                 <span aria-hidden="true">⌕</span>
-                <input id="book-search" type="search" placeholder="Pesquise por título, autor ou assunto..." aria-label="Pesquisar livros" required>
-                <button type="submit">Pesquisar <span aria-hidden="true">→</span></button>
+
+                <input
+                    id="book-search"
+                    type="search"
+                    placeholder="Pesquise por título, autor ou assunto..."
+                    aria-label="Pesquisar livros"
+                    required
+                >
+
+                <button type="submit">
+                    Pesquisar <span aria-hidden="true">→</span>
+                </button>
             </div>
+
             <div class="search-filters">
-                <label class="filter-control"><span>Idioma</span>
+
+                <label class="filter-control">
+                    <span>Idioma</span>
+
                     <select id="book-language" aria-label="Idioma">
-                        <option value="">Todos os idiomas</option><option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option><option value="fr">Francês</option><option value="de">Alemão</option><option value="it">Italiano</option>
+                        <option value="">Todos os idiomas</option>
+                        <option value="pt">Português</option>
+                        <option value="en">Inglês</option>
+                        <option value="es">Espanhol</option>
+                        <option value="fr">Francês</option>
+                        <option value="de">Alemão</option>
+                        <option value="it">Italiano</option>
                     </select>
                 </label>
-                <label class="filter-control"><span>Gênero ou assunto</span>
-                    <input id="book-topic" list="book-topics" aria-label="Gênero ou assunto" placeholder="Ex.: romance">
-                    <datalist id="book-topics"><option value="fiction"><option value="romance"><option value="adventure"><option value="science fiction"><option value="fantasy"><option value="history"><option value="poetry"><option value="mystery"><option value="children"><option value="philosophy"><option value="religion"><option value="drama"><option value="travel"><option value="science"><option value="biography"></datalist>
+
+                <label class="filter-control">
+                    <span>Gênero ou assunto</span>
+
+                    <input
+                        id="book-topic"
+                        list="book-topics"
+                        aria-label="Gênero ou assunto"
+                        placeholder="Ex.: romance"
+                    >
+
+                    <datalist id="book-topics">
+                        <option value="fiction">
+                        <option value="romance">
+                        <option value="adventure">
+                        <option value="science fiction">
+                        <option value="fantasy">
+                        <option value="history">
+                        <option value="poetry">
+                        <option value="mystery">
+                        <option value="children">
+                        <option value="philosophy">
+                        <option value="religion">
+                        <option value="drama">
+                        <option value="travel">
+                        <option value="science">
+                        <option value="biography">
+                    </datalist>
                 </label>
-                <label class="filter-control"><span>Formato</span>
+
+                <label class="filter-control">
+                    <span>Formato</span>
+
                     <select id="book-format" aria-label="Formato">
-                        <option value="">Todos os formatos</option><option value="text/plain">Texto integral TXT</option><option value="text/html">HTML</option><option value="application/epub+zip">EPUB</option><option value="application/pdf">PDF</option>
+                        <option value="">Todos os formatos</option>
+                        <option value="text/plain">Texto integral TXT</option>
+                        <option value="text/html">HTML</option>
+                        <option value="application/epub+zip">EPUB</option>
+                        <option value="application/pdf">PDF</option>
                     </select>
                 </label>
+
             </div>
         </form>
-        <div class="section-heading discover-heading"><div><p class="eyebrow" id="discover-eyebrow">SELEÇÃO HOUSEBOOK</p><h2 id="discover-title">Novas descobertas</h2></div></div>
-        <div id="discover-grid" class="book-grid"></div><div id="discover-empty" class="empty-state" hidden><span>⌕</span><h3>Nenhum livro encontrado.</h3><p>Tente pesquisar por outro título ou autor.</p><button class="primary-button" id="retry-discover" type="button">Carregar novamente</button></div>
+
+        <div class="section-heading discover-heading">
+            <div>
+                <p class="eyebrow" id="discover-eyebrow">SELEÇÃO HOUSEBOOK</p>
+                <h2 id="discover-title">Novas descobertas</h2>
+            </div>
+        </div>
+
+        <div id="discover-grid" class="book-grid"></div>
+
+        <div id="discover-empty" class="empty-state" hidden>
+            <span>⌕</span>
+
+            <h3>Nenhum livro encontrado.</h3>
+
+            <p>
+                Tente pesquisar por outro título ou autor.
+            </p>
+
+            <button class="primary-button" id="retry-discover" type="button">
+                Carregar novamente
+            </button>
+        </div>
+
     </section>
 
-    <section class="content-section" id="history-view" hidden><div class="section-heading"><div><p class="eyebrow">SUAS JORNADAS</p><h2>Histórico de leitura</h2><p class="section-description">Livros que você marcou como concluídos.</p></div></div><div id="history-grid" class="book-grid"></div><div id="history-empty" class="empty-state" hidden><span>◷</span><h3>Seu histórico está vazio.</h3><p>Quando terminar um livro, marque-o como lido na sua biblioteca.</p></div></section>
-    <p id="page-feedback" class="page-feedback" role="status" aria-live="polite"></p>
-</main>
-<footer class="footer"><span>HOUSEBOOK</span><i>✦</i><span>CADA LIVRO, UMA NOVA JORNADA</span></footer>
+    <!-- HISTÓRICO -->
+    <section class="content-section" id="history-view" hidden>
 
-<dialog id="profile-dialog" class="site-dialog"><form id="profile-form" enctype="multipart/form-data"><button class="dialog-close" type="button" data-close-dialog="profile-dialog" aria-label="Fechar">×</button><p class="eyebrow">SUA IDENTIDADE</p><h2>Editar perfil</h2><p class="dialog-intro">Atualize seu nome e seu retrato na biblioteca.</p><label class="profile-photo-editor" for="profile-photo-input"><span class="avatar avatar-large"><img id="profile-preview" alt="Prévia da foto" hidden><span id="profile-preview-initial">H</span></span><span>Alterar foto <small>JPG, PNG ou WEBP · até 2 MB</small></span></label><input id="profile-photo-input" class="visually-hidden" type="file" name="foto" accept="image/jpeg,image/png,image/webp"><label for="edit-name">Nome de exibição</label><input id="edit-name" name="name" maxlength="100" required><p id="profile-feedback" class="form-feedback" role="status"></p><button class="primary-button full-button" type="submit">Salvar alterações</button></form></dialog>
-<dialog id="reader-dialog" class="reader-dialog" aria-labelledby="reader-book-title">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">SUAS JORNADAS</p>
+                <h2>Histórico de leitura</h2>
+
+                <p class="section-description">
+                    Livros que você marcou como concluídos.
+                </p>
+            </div>
+        </div>
+
+        <div id="history-grid" class="book-grid"></div>
+
+        <div id="history-empty" class="empty-state" hidden>
+            <span>◷</span>
+
+            <h3>Seu histórico está vazio.</h3>
+
+            <p>
+                Quando terminar um livro, marque-o como lido na sua biblioteca.
+            </p>
+        </div>
+
+    </section>
+
+    <p
+        id="page-feedback"
+        class="page-feedback"
+        role="status"
+        aria-live="polite"
+    ></p>
+
+</main>
+
+<!-- RODAPÉ -->
+<footer class="footer">
+    <span>HOUSEBOOK</span>
+    <i>✦</i>
+    <span>CADA LIVRO, UMA NOVA JORNADA</span>
+</footer>
+
+<!-- EDIÇÃO DE PERFIL -->
+<dialog id="profile-dialog" class="site-dialog">
+
+    <form id="profile-form" enctype="multipart/form-data">
+
+        <button
+            class="dialog-close"
+            type="button"
+            data-close-dialog="profile-dialog"
+            aria-label="Fechar"
+        >×</button>
+
+        <p class="eyebrow">SUA IDENTIDADE</p>
+        <h2>Editar perfil</h2>
+
+        <p class="dialog-intro">
+            Atualize seu nome e seu retrato na biblioteca.
+        </p>
+
+        <label class="profile-photo-editor" for="profile-photo-input">
+
+            <span class="avatar avatar-large">
+                <img id="profile-preview" alt="Prévia da foto" hidden>
+                <span id="profile-preview-initial">H</span>
+            </span>
+
+            <span>
+                Alterar foto
+                <small>JPG, PNG ou WEBP · até 2 MB</small>
+            </span>
+
+        </label>
+
+        <input
+            id="profile-photo-input"
+            class="visually-hidden"
+            type="file"
+            name="foto"
+            accept="image/jpeg,image/png,image/webp"
+        >
+
+        <label for="edit-name">Nome de exibição</label>
+
+        <input
+            id="edit-name"
+            name="name"
+            maxlength="100"
+            required
+        >
+
+        <p
+            id="profile-feedback"
+            class="form-feedback"
+            role="status"
+        ></p>
+
+        <button class="primary-button full-button" type="submit">
+            Salvar alterações
+        </button>
+
+    </form>
+
+</dialog>
+
+<!-- LEITOR DIGITAL -->
+<dialog
+    id="reader-dialog"
+    class="reader-dialog"
+    aria-labelledby="reader-book-title"
+>
+
     <div class="reader-toolbar">
-        <button id="reader-back" type="button" class="reader-tool">← Biblioteca</button>
+
+        <button id="reader-back" type="button" class="reader-tool">
+            ← Biblioteca
+        </button>
+
         <div class="reader-heading">
             <span id="reader-book-title">HouseBook Reader</span>
             <small id="reader-book-author"></small>
         </div>
-        <button id="reader-close" type="button" class="reader-tool" aria-label="Fechar leitor">×</button>
+
+        <button
+            id="reader-close"
+            type="button"
+            class="reader-tool"
+            aria-label="Fechar leitor"
+        >×</button>
+
     </div>
-    <div class="reader-progress" role="progressbar" aria-label="Progresso da leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+
+    <div
+        class="reader-progress"
+        role="progressbar"
+        aria-label="Progresso da leitura"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+    >
         <span id="reader-progress-bar"></span>
     </div>
+
     <div class="reader-layout">
+
         <aside class="reader-sidebar">
-            <img id="reader-cover" class="reader-cover" alt="" hidden>
+
+            <img
+                id="reader-cover"
+                class="reader-cover"
+                alt=""
+                hidden
+            >
+
             <h2>Conteúdo</h2>
+
             <ol id="reader-chapter-list"></ol>
+
         </aside>
+
         <article class="reader-page" id="reader-page">
+
             <div class="reader-column">
-                <p class="eyebrow" id="reader-chapter-label">LEITURA</p>
+
+                <p class="eyebrow" id="reader-chapter-label">
+                    LEITURA
+                </p>
+
                 <h1 id="reader-chapter-title">Seu livro</h1>
+
                 <div class="reader-controls">
-                    <button id="reader-smaller" type="button" aria-label="Diminuir fonte">A−</button>
-                    <button id="reader-larger" type="button" aria-label="Aumentar fonte">A+</button>
+
+                    <button
+                        id="reader-smaller"
+                        type="button"
+                        aria-label="Diminuir fonte"
+                    >A−</button>
+
+                    <button
+                        id="reader-larger"
+                        type="button"
+                        aria-label="Aumentar fonte"
+                    >A+</button>
+
                     <select id="reader-theme" aria-label="Tema do leitor">
                         <option value="paper">Papel</option>
                         <option value="sepia">Sépia</option>
                         <option value="night">Noturno</option>
                     </select>
+
                 </div>
-                <div id="reader-loading" class="reader-loading" role="status" hidden>
+
+                <div
+                    id="reader-loading"
+                    class="reader-loading"
+                    role="status"
+                    hidden
+                >
                     <span class="spinner" aria-hidden="true"></span>
                     <p id="reader-loading-text">Preparando seu livro...</p>
                 </div>
+
                 <div id="reader-content" class="reader-content"></div>
+
                 <div id="reader-empty" class="reader-empty" hidden>
-                    <h2 id="reader-empty-title">Adicione o conteúdo desta obra</h2>
-                    <p id="reader-empty-text">O Project Gutenberg não fornece o texto integral de todos os títulos. Importe um arquivo TXT de uma obra que você tenha direito de utilizar.</p>
-                    <button id="reader-retry" class="primary-button" type="button" hidden>Tentar novamente</button>
+
+                    <h2 id="reader-empty-title">
+                        Adicione o conteúdo desta obra
+                    </h2>
+
+                    <p id="reader-empty-text">
+                        O Project Gutenberg não fornece o texto integral de
+                        todos os títulos. Importe um arquivo TXT de uma obra
+                        que você tenha direito de utilizar.
+                    </p>
+
+                    <button
+                        id="reader-retry"
+                        class="primary-button"
+                        type="button"
+                        hidden
+                    >
+                        Tentar novamente
+                    </button>
+
                     <form id="reader-upload-form">
-                        <input id="reader-file" type="file" accept=".txt,text/plain" required>
-                        <button class="primary-button" type="submit">Importar texto</button>
+
+                        <input
+                            id="reader-file"
+                            type="file"
+                            accept=".txt,text/plain"
+                            required
+                        >
+
+                        <button class="primary-button" type="submit">
+                            Importar texto
+                        </button>
+
                     </form>
                 </div>
+
                 <div class="reader-pagination">
-                    <button id="reader-previous" class="reader-tool" type="button">← Anterior</button>
+
+                    <button
+                        id="reader-previous"
+                        class="reader-tool"
+                        type="button"
+                    >
+                        ← Anterior
+                    </button>
+
                     <span id="reader-position">Capítulo 0</span>
-                    <button id="reader-next" class="reader-tool" type="button">Próximo →</button>
+
+                    <button
+                        id="reader-next"
+                        class="reader-tool"
+                        type="button"
+                    >
+                        Próximo →
+                    </button>
+
                 </div>
+
             </div>
+
         </article>
+
     </div>
+
 </dialog>
-<dialog id="book-dialog" class="site-dialog book-dialog"><button class="dialog-close" id="dialog-close" type="button" aria-label="Fechar">×</button><div id="dialog-content"></div></dialog>
-</body></html>
+
+<!-- DETALHES DO LIVRO -->
+<dialog id="book-dialog" class="site-dialog book-dialog">
+
+    <button
+        class="dialog-close"
+        id="dialog-close"
+        type="button"
+        aria-label="Fechar"
+    >×</button>
+
+    <div id="dialog-content"></div>
+
+</dialog>
+
+</body>
+</html>
