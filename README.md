@@ -1,11 +1,11 @@
 # HouseBook
 
-**Biblioteca pessoal e ambiente de leitura digital.**
+**Biblioteca pessoal e ambiente de leitura digital, com tema de Hogwarts.**
 
-O HouseBook é uma aplicação web desenvolvida em Java e Spring Boot para cadastro e autenticação de usuários, pesquisa de livros no catálogo Gutendex/Project Gutenberg, organização de uma biblioteca individual e acompanhamento da leitura por capítulos.
+O HouseBook é uma aplicação web desenvolvida em Java e Spring Boot para cadastro e autenticação de usuários, pesquisa de livros no catálogo Gutendex/Project Gutenberg, organização de uma biblioteca individual e acompanhamento da leitura por capítulos. A interface tem identidade visual inspirada em Harry Potter: estilo gótico e mágico, escolha entre as quatro casas de Hogwarts e um fundo animado com animais, varinhas e livros voando.
 
 > **Proprietário e desenvolvedor:** João.  
-> **Apoio de desenvolvimento:** ferramentas de inteligência artificial, incluindo Claude (Anthropic) e ChatGPT/GPT (OpenAI), foram utilizadas como apoio durante etapas de planejamento, consulta técnica, análise de alternativas, depuração e elaboração da documentação. As ferramentas atuaram como assistentes; as decisões técnicas, integração, validação e responsabilidade pelo projeto permanecem com o proprietário/desenvolvedor.
+> **Apoio de desenvolvimento:** ferramentas de inteligência artificial, incluindo Claude (Anthropic) e ChatGPT/GPT (OpenAI), foram utilizadas como apoio durante etapas de planejamento, consulta técnica, análise de alternativas, depuração, redesign visual da interface e elaboração da documentação. As ferramentas atuaram como assistentes; as decisões técnicas, integração, validação e responsabilidade pelo projeto permanecem com o proprietário/desenvolvedor.
 
 ---
 
@@ -24,6 +24,7 @@ O sistema oferece:
 - Importação de conteúdo em arquivo TXT.
 - Salvamento do capítulo e parágrafo atuais.
 - Marcação de leitura como concluída.
+- Tema visual de Hogwarts, com escolha da casa, modo claro, alto contraste e texto ampliado.
 
 O frontend estático utiliza HTML, CSS e JavaScript. O backend expõe endpoints REST e utiliza Spring Security, Spring Data JPA e PostgreSQL.
 
@@ -43,6 +44,7 @@ O frontend estático utiliza HTML, CSS e JavaScript. O backend expõe endpoints 
 | Maven | Dependências e build |
 | springdoc-openapi 3.0.1 | Geração da especificação OpenAPI e interface Swagger UI |
 | HTML5, CSS3 e JavaScript | Interface web |
+| Google Fonts (Cinzel, Cinzel Decorative, EB Garamond) | Tipografia gótica do tema |
 | Gutendex / Project Gutenberg | Catálogo externo e origem de textos |
 
 ## 3. Arquitetura
@@ -70,7 +72,94 @@ src/main/java/HouseBook/company/
 5. Os repositórios JPA acessam o PostgreSQL quando necessário.
 6. O controller devolve o status HTTP e o corpo da resposta.
 
-## 4. Documentação Swagger / OpenAPI
+## 4. Interface e tema de Hogwarts
+
+O frontend é estático (HTML, CSS e JavaScript puros, sem framework) e tem duas páginas:
+
+| Página | Conteúdo | Estilo | Script |
+|---|---|---|---|
+| `index.html` | Login e cadastro | `auth.css` | `auth.js` |
+| `books.html` | Biblioteca, descoberta de livros, histórico, perfil e leitor digital | `books.css` (importa `auth.css`) | `books.js` e `books-theme.js` |
+
+### Arquivos de tema
+
+| Arquivo | Função |
+|---|---|
+| `auth.css` | Base visual de todo o site: variáveis de cor das casas, tipografia, cenário animado, cartão em arco gótico, painel de acessibilidade e escudos das casas |
+| `auth.js` | Tela de login/cadastro: escolha da casa, acessibilidade, validação, envio dos formulários e persistência das preferências |
+| `books.css` | Layout e componentes da página de livros; importa `auth.css` |
+| `books-theme.css` | Complemento da página de livros: animais, varinhas, livros e velas flutuantes, molduras góticas e texto legível sobre cada cor genérica |
+| `books-theme.js` | Monta o fundo animado, troca o animal ao mudar de casa, liga o modo claro e sincroniza as preferências com a tela de login |
+
+Na página de livros, adicione no topo do `books.css`, logo abaixo da importação do `auth.css`:
+
+```css
+@import url('/auth.css');
+@import url('/books-theme.css');
+```
+
+### Casas de Hogwarts
+
+A casa é escolhida no painel de acessibilidade, em brasões em formato de escudo. O valor fica no atributo `data-theme` do elemento `<html>`.
+
+| Casa | `data-theme` | Animal | Cores |
+|---|---|---|---|
+| Sonserina | `forest` | Serpente | Verde e prata |
+| Grifinória | `ember` | Leão | Vermelho e ouro |
+| Corvinal | `violet` | Águia | Azul e bronze |
+| Lufa-Lufa | `ocean` | Texugo | Amarelo e preto |
+
+Ao escolher uma casa, mudam as cores do site inteiro e o animal exibido como marca d'água no fundo. O escudo selecionado recebe brilho, uma varinha e uma faísca animada.
+
+### Ambientação
+
+- Silhuetas de torres de castelo, lua, névoa e estrelas.
+- Velas flutuantes.
+- Livros voando com as páginas batendo.
+- Varinhas que riscam faíscas de tempos em tempos.
+- Animal da casa como marca d'água.
+- Animações desativadas automaticamente para quem usa `prefers-reduced-motion`.
+
+### Acessibilidade e preferências
+
+| Opção | Atributo em `<html>` | Descrição |
+|---|---|---|
+| Tamanho do texto | `data-font` (`normal` ou `large`) | Aumenta a escala da fonte |
+| Aparência | `data-mode="light"` | Modo claro em tons de pergaminho |
+| Contraste | `data-contrast="high"` | Alto contraste |
+| Casa | `data-theme` | Quatro temas de Hogwarts |
+| Cor genérica | `data-color` | Dez cores de destaque que substituem a cor da casa; "Usar cor do tema" remove a substituição |
+
+Outras medidas: link "Pular para o conteúdo", foco visível, rótulos ARIA, painel que fecha com `Esc` e campos de formulário com mensagens de erro anunciadas por leitor de tela.
+
+### Persistência
+
+As preferências são salvas no `localStorage` do navegador, e a escolha feita no login vale também na biblioteca:
+
+| Chave | Valor |
+|---|---|
+| `hb-theme` | `forest`, `ember`, `violet` ou `ocean` |
+| `hb-font` | `normal` ou `large` |
+| `hb-mode` | `light` (ausente no modo escuro) |
+| `hb-contrast` | `1` (ausente quando desativado) |
+| `hb-color` | Nome da cor genérica (ausente quando usa a cor da casa) |
+
+As preferências ficam apenas no navegador e não são enviadas ao servidor.
+
+### Integração do frontend com a API
+
+- **Login:** `POST /user/login` com parâmetros de formulário (`email` e `password`). Em caso de sucesso, a página redireciona para `/books.html`.
+- **Cadastro:** `POST /user/register` com `multipart/form-data` (`name`, `email`, `password` e `foto` opcional). A resposta `201` não cria sessão: a interface mostra a confirmação e leva o usuário ao formulário de login com o e-mail já preenchido.
+- **Foto de perfil:** a interface valida tipo (JPG, PNG ou WEBP) e tamanho (até 2 MB) antes de enviar.
+- **Rate Limiting:** em caso de `429`, a interface informa quantos segundos aguardar, lendo o cabeçalho `Retry-After` ou o campo `retryAfterSeconds`.
+- **Erros:** a interface exibe o campo `message` das respostas de erro (`{ "status": ..., "message": ... }`).
+
+### Observações
+
+- O botão de alto contraste, a troca de casa e as cores genéricas na página de livros dependem do `books.js` tratar esses controles; o `books-theme.js` restaura as preferências salvas e as persiste, e liga apenas o modo claro.
+- As fontes são carregadas do Google Fonts; sem conexão, o site usa Georgia como alternativa.
+
+## 5. Documentação Swagger / OpenAPI
 
 A documentação interativa é gerada automaticamente a partir dos controllers e das anotações OpenAPI.
 
@@ -96,9 +185,9 @@ Para testar as demais rotas:
 
 O Swagger UI pode não compartilhar automaticamente a sessão com todos os navegadores ou ambientes de proxy. Se a sessão não for mantida na interface, utilize um cliente HTTP que preserve cookies, como Bruno, Insomnia ou Postman.
 
-## 5. Referência dos endpoints
+## 6. Referência dos endpoints
 
-### 5.1 Conta e autenticação
+### 6.1 Conta e autenticação
 
 Base: `/user`
 
@@ -162,7 +251,7 @@ Content-Type: `multipart/form-data`
 
 Retorna os bytes da imagem com o tipo MIME armazenado. Respostas possíveis: `200 OK`, `401 Unauthorized` ou `404 Not Found`.
 
-### 5.2 Livros e biblioteca
+### 6.2 Livros e biblioteca
 
 Base: `/api/books`
 
@@ -202,7 +291,7 @@ Respostas principais: `201 Created`, `400 Bad Request`, `404 Not Found` e `409 C
 
 Remove somente o vínculo do livro com a biblioteca do usuário autenticado. Resposta de sucesso: `204 No Content`.
 
-### 5.3 Leitura e capítulos
+### 6.3 Leitura e capítulos
 
 Base: `/api/reader`
 
@@ -245,7 +334,7 @@ Content-Type: `application/json`
 
 Resposta de sucesso: `204 No Content`.
 
-## 6. Estados de leitura
+## 7. Estados de leitura
 
 O enum `ReadingStatus` contém:
 
@@ -261,7 +350,7 @@ O enum `ReadingStatus` contém:
 
 Os três últimos valores existem para compatibilidade com registros de versões anteriores.
 
-## 7. Modelo de dados
+## 8. Modelo de dados
 
 ### User
 
@@ -301,7 +390,7 @@ A restrição única sobre `user_id` e `book_id` impede que o mesmo livro seja a
 
 Armazena capítulos processados associados a um livro, incluindo número, título e conteúdo.
 
-## 8. Integrações externas
+## 9. Integrações externas
 
 ### Gutendex
 
@@ -317,7 +406,7 @@ Quando há URL de texto integral disponível, o backend pode baixar o conteúdo 
 
 A disponibilidade dessas operações depende dos serviços externos e da existência de formatos compatíveis no catálogo.
 
-## 9. Segurança
+## 10. Segurança
 
 Medidas identificadas no código:
 
@@ -329,11 +418,14 @@ Medidas identificadas no código:
 - Validação de nome, e-mail, senha e arquivo de imagem.
 - Restrição de tipo e tamanho para arquivos enviados.
 - Validação de host e protocolo na obtenção de textos externos.
-- Tratamento centralizado de erros sem exposição deliberada de detalhes internos inesperados.\n- Rate Limiting por IP para reduzir abuso de endpoints de autenticação, cadastro e demais rotas dinâmicas.
+- Tratamento centralizado de erros sem exposição deliberada de detalhes internos inesperados.
+- Rate Limiting por IP para reduzir abuso de endpoints de autenticação, cadastro e demais rotas dinâmicas.
 
 **Pontos para revisão antes de produção:** substituir o armazenamento em memória do Rate Limiting por uma solução distribuída caso existam múltiplas instâncias, revisar políticas de cookies `Secure`, `HttpOnly` e `SameSite` conforme o ambiente, avaliar cabeçalhos de segurança, configurar CORS somente se necessário e manter credenciais exclusivamente em variáveis de ambiente/segredos do provedor.
 
-## 10. Rate Limiting
+Se o site passar a restringir fontes externas por Content-Security-Policy, será preciso liberar `fonts.googleapis.com` e `fonts.gstatic.com`, usados pelas fontes do tema.
+
+## 11. Rate Limiting
 
 O backend aplica limitação de requisições por endereço IP por meio do filtro `RateLimithing`, implementado com `OncePerRequestFilter` e janelas fixas de tempo. O filtro é executado antes do processamento dos controllers e mantém contadores separados para autenticação, cadastro e demais rotas dinâmicas.
 
@@ -368,7 +460,7 @@ Cabeçalhos retornados:
 | `X-RateLimit-Remaining` | Requisições restantes na janela atual |
 | `X-RateLimit-Reset` | Instante Unix, em segundos, em que a janela será reiniciada |
 
-O Swagger identifica a resposta `429` nas operações documentadas. O cliente deve respeitar `Retry-After` e evitar repetir imediatamente uma requisição bloqueada.
+O Swagger identifica a resposta `429` nas operações documentadas. O cliente deve respeitar `Retry-After` e evitar repetir imediatamente uma requisição bloqueada. A interface web já faz isso nas telas de login e cadastro, exibindo o tempo de espera.
 
 ### Escopo e observações de implantação
 
@@ -377,7 +469,7 @@ O Swagger identifica a resposta `429` nas operações documentadas. O cliente de
 - As janelas são fixas e reiniciam após o período configurado. O controle é por IP, não por conta de usuário.
 - Os limites são valores iniciais de proteção e podem ser ajustados conforme o tráfego real e as necessidades do serviço.
 
-## 11. Configuração e execução local
+## 12. Configuração e execução local
 
 ### Pré-requisitos
 
@@ -418,7 +510,7 @@ Empacotar:
 
 Após iniciar, abra `http://localhost:8080/swagger-ui.html`.
 
-## 12. Docker
+## 13. Docker
 
 Construir a imagem:
 
@@ -437,7 +529,7 @@ docker run --rm -p 8080:8080 \
 
 O Dockerfile compila a aplicação em uma etapa Maven e executa o JAR em uma imagem JRE.
 
-## 13. Testes automatizados
+## 14. Testes automatizados
 
 Os testes existentes cobrem, entre outros pontos:
 
@@ -450,9 +542,9 @@ Os testes existentes cobrem, entre outros pontos:
 - processamento e divisão de textos em capítulos;
 - tratamento de títulos, ilustrações, versos e textos sem capítulos explícitos.
 
-A cobertura não deve ser interpretada como garantia de que todos os fluxos estejam testados. Recomenda-se ampliar os testes de autorização, sessão, CSRF, upload, endpoints de livros e leitura.
+A cobertura não deve ser interpretada como garantia de que todos os fluxos estejam testados. Recomenda-se ampliar os testes de autorização, sessão, CSRF, upload, endpoints de livros e leitura. O frontend não possui testes automatizados.
 
-## 14. Tratamento de erros
+## 15. Tratamento de erros
 
 O `ApiExceptionHandler` padroniza respostas de erros para `ResponseStatusException` e excesso de tamanho de upload.
 
@@ -467,7 +559,7 @@ Formato:
 
 O status e a mensagem variam conforme a operação. Nem todas as exceções da aplicação necessariamente passam pelo mesmo formato.
 
-## 15. Limitações e evolução
+## 16. Limitações e evolução
 
 A documentação descreve os endpoints encontrados no código desta versão. Não significa que todos os requisitos de produção estejam concluídos.
 
@@ -479,12 +571,16 @@ Evoluções recomendadas:
 4. Adotar migrações versionadas de banco de dados.
 5. Definir política de backup, logs e observabilidade.
 6. Automatizar build, testes e deploy em pipeline CI/CD.
+7. Salvar a casa e as preferências de acessibilidade na conta do usuário, para que acompanhem o login em outros dispositivos.
+8. Hospedar as fontes do tema junto com a aplicação, evitando a dependência do Google Fonts.
 
-## 16. Créditos e responsabilidade
+## 17. Créditos e responsabilidade
 
 **HouseBook** — idealizado, desenvolvido e mantido por João.
 
-O uso de Claude e ChatGPT/GPT ocorreu como suporte de inteligência artificial ao processo de desenvolvimento, incluindo auxílio técnico e revisão. Essas ferramentas não são proprietárias do produto e não substituem a autoria, as decisões, a validação ou a responsabilidade do desenvolvedor.
+O uso de Claude e ChatGPT/GPT ocorreu como suporte de inteligência artificial ao processo de desenvolvimento, incluindo auxílio técnico, redesign visual da interface e revisão. Essas ferramentas não são proprietárias do produto e não substituem a autoria, as decisões, a validação ou a responsabilidade do desenvolvedor.
+
+Harry Potter e os nomes das casas de Hogwarts pertencem aos seus respectivos detentores de direitos. O tema visual é uma homenagem de uso pessoal e não tem vínculo com a obra original.
 
 ---
 
