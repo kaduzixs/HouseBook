@@ -4,8 +4,8 @@
 
   function initAuth() {
     const API = {
-      login: '/api/login',
-      register: '/api/register',
+      login: '/user/login',
+      register: '/user/register',
       redirect: '/books.html'
     };
 
@@ -21,8 +21,8 @@
       set(k, v) {
         try {
           v == null
-            ? localStorage.removeItem(k)
-            : localStorage.setItem(k, v);
+              ? localStorage.removeItem(k)
+              : localStorage.setItem(k, v);
         } catch {}
       }
     };
@@ -74,8 +74,8 @@
     function setPressed(selector, attribute, value) {
       $$(selector).forEach(b => {
         b.setAttribute(
-          'aria-pressed',
-          String(b.dataset[attribute] === value)
+            'aria-pressed',
+            String(b.dataset[attribute] === value)
         );
       });
     }
@@ -84,16 +84,16 @@
       if (COLORS[name]) {
         const hex = COLORS[name];
         const [r, g, b] = [1, 3, 5].map(i =>
-          parseInt(hex.slice(i, i + 2), 16)
+            parseInt(hex.slice(i, i + 2), 16)
         );
 
         root.style.setProperty('--accent', hex);
 
         root.style.setProperty(
-          '--on',
-          (r * 299 + g * 587 + b * 114) / 1000 > 140
-            ? '#111'
-            : '#fff'
+            '--on',
+            (r * 299 + g * 587 + b * 114) / 1000 > 140
+                ? '#111'
+                : '#fff'
         );
 
         root.dataset.color = name;
@@ -148,8 +148,8 @@
       if (btn) {
         btn.setAttribute('aria-pressed', String(light));
         btn.textContent = light
-          ? 'Ativar modo escuro'
-          : 'Ativar modo claro';
+            ? 'Ativar modo escuro'
+            : 'Ativar modo claro';
       }
 
       store.set(KEY.mode, light ? 'light' : null);
@@ -167,8 +167,8 @@
       if (btn) {
         btn.setAttribute('aria-pressed', String(high));
         btn.textContent = high
-          ? 'Desativar alto contraste'
-          : 'Ativar alto contraste';
+            ? 'Desativar alto contraste'
+            : 'Ativar alto contraste';
       }
 
       store.set(KEY.contrast, high ? '1' : null);
@@ -190,26 +190,26 @@
 
     $$('[data-font-choice]').forEach(b => {
       b.addEventListener('click', () =>
-        applyFont(b.dataset.fontChoice)
+          applyFont(b.dataset.fontChoice)
       );
     });
 
     $$('[data-color-choice]').forEach(b => {
       b.addEventListener('click', () =>
-        applyColor(b.dataset.colorChoice)
+          applyColor(b.dataset.colorChoice)
       );
     });
 
     $('#reset-generic-color')?.addEventListener('click', () =>
-      applyColor('')
+        applyColor('')
     );
 
     $('#appearance-toggle')?.addEventListener('click', () =>
-      applyMode(root.dataset.mode !== 'light')
+        applyMode(root.dataset.mode !== 'light')
     );
 
     $('#contrast-toggle')?.addEventListener('click', () =>
-      applyContrast(root.dataset.contrast !== 'high')
+        applyContrast(root.dataset.contrast !== 'high')
     );
 
     // Painel de acessibilidade
@@ -230,11 +230,11 @@
     }
 
     toggle?.addEventListener('click', () =>
-      panelOpen(panel.hidden)
+        panelOpen(panel.hidden)
     );
 
     $('#close-access')?.addEventListener('click', () =>
-      panelOpen(false)
+        panelOpen(false)
     );
 
     document.addEventListener('keydown', e => {
@@ -260,26 +260,26 @@
     }
 
     $('#login-tab')?.addEventListener('click', () =>
-      showTab('login')
+        showTab('login')
     );
 
     $('#register-tab')?.addEventListener('click', () =>
-      showTab('register')
+        showTab('register')
     );
 
     $$('[data-open-register]').forEach(b =>
-      b.addEventListener('click', () => showTab('register'))
+        b.addEventListener('click', () => showTab('register'))
     );
 
     $$('[data-open-login]').forEach(b =>
-      b.addEventListener('click', () => showTab('login'))
+        b.addEventListener('click', () => showTab('login'))
     );
 
     // Mostrar senha
     $$('.password-toggle').forEach(b => {
       b.addEventListener('click', () => {
         const input = document.getElementById(
-          b.dataset.passwordTarget
+            b.dataset.passwordTarget
         );
 
         if (!input) return;
@@ -290,8 +290,8 @@
 
         b.setAttribute('aria-pressed', String(show));
         b.setAttribute(
-          'aria-label',
-          show ? 'Ocultar senha' : 'Mostrar senha'
+            'aria-label',
+            show ? 'Ocultar senha' : 'Mostrar senha'
         );
       });
     });
@@ -308,7 +308,7 @@
 
       el.textContent = msg;
       el.className = 'form-feedback' +
-        (type ? ' is-' + type : '');
+          (type ? ' is-' + type : '');
     }
 
     photo?.addEventListener('change', () => {
@@ -326,8 +326,8 @@
       }
 
       if (
-        !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
-        file.size > 2 * 1024 * 1024
+          !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+          file.size > 2 * 1024 * 1024
       ) {
         photo.value = '';
 
@@ -335,9 +335,9 @@
         if (holder) holder.hidden = false;
 
         feedback(
-          $('#register-feedback'),
-          'A foto deve ser JPG, PNG ou WEBP de até 2 MB.',
-          'error'
+            $('#register-feedback'),
+            'A foto deve ser JPG, PNG ou WEBP de até 2 MB.',
+            'error'
         );
 
         return;
@@ -364,14 +364,14 @@
         if (!value) {
           msg = 'Preencha este campo.';
         } else if (
-          input.type === 'email' &&
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+            input.type === 'email' &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
         ) {
           msg = 'Digite um e-mail válido.';
         } else if (
-          kind === 'register' &&
-          input.type === 'password' &&
-          input.value.length < 8
+            kind === 'register' &&
+            input.type === 'password' &&
+            input.value.length < 8
         ) {
           msg = 'A senha precisa ter no mínimo 8 caracteres.';
         }
@@ -398,10 +398,10 @@
       btn.disabled = true;
 
       feedback(
-        fb,
-        kind === 'login'
-          ? 'Abrindo as portas...'
-          : 'Preparando seu refúgio...'
+          fb,
+          kind === 'login'
+              ? 'Abrindo as portas...'
+              : 'Preparando seu refúgio...'
       );
 
       try {
@@ -409,21 +409,16 @@
         let options;
 
         if (kind === 'login') {
-          const body = {};
-
-          fd.forEach((value, key) => {
-            if (typeof value === 'string') {
-              body[key] = value;
-            }
-          });
-
           options = {
             method: 'POST',
             headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
+              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+              'Accept': 'text/plain'
             },
-            body: JSON.stringify(body)
+            body: new URLSearchParams({
+              email: String(fd.get('email') || '').trim(),
+              password: String(fd.get('password') || '')
+            })
           };
         } else {
           options = {
@@ -440,29 +435,35 @@
           credentials: 'same-origin'
         });
 
-        const data = await response.json().catch(() => ({}));
+        const responseText = await response.text();
+        let data = {};
+        try {
+          data = responseText ? JSON.parse(responseText) : {};
+        } catch {
+          data = { message: responseText };
+        }
 
         if (!response.ok) {
           throw new Error(
-            data.error ||
-            data.message ||
-            `Erro ${response.status}: não foi possível concluir.`
+              data.error ||
+              data.message ||
+              `Erro ${response.status}: não foi possível concluir.`
           );
         }
 
         feedback(
-          fb,
-          'Tudo certo! Entrando na biblioteca...',
-          'ok'
+            fb,
+            'Tudo certo! Entrando na biblioteca...',
+            'ok'
         );
 
         location.assign(data.redirect || API.redirect);
 
       } catch (error) {
         feedback(
-          fb,
-          error.message || 'Falha de conexão. Tente novamente.',
-          'error'
+            fb,
+            error.message || 'Falha de conexão. Tente novamente.',
+            'error'
         );
 
         btn.disabled = false;
