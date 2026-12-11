@@ -90,30 +90,51 @@ public class ReadingService {
 
     private void ensureChapters(Book book) {
         Long bookId = book.getId();
-        if (chapterRepository.existsByBookId(bookId)) {
+        if (chapterRepository.countReadableByBookId(bookId) > 0) {
             return;
         }
-        // Além da URL salva, tenta os endereços padrão do Gutenberg: livros salvos antes com content_url
-        // vazio (ou com uma codificação que a busca não reconhecia) passam a abrir sem importar nada.
+
         List<String> urls = GutenbergUrls.candidates(book.getContentUrl(), book.getGoogleBookId());
         if (urls.isEmpty()) {
-            return; // sem texto oficial: o leitor oferece a importação de um arquivo TXT
+            return;
         }
 
         synchronized (importLocks[(int) (bookId % LOCK_STRIPES)]) {
-            if (chapterRepository.existsByBookId(bookId)) {
+            if (chapterRepository.countReadableByBookId(bookId) > 0) {
                 return;
             }
-            Optional<GutenbergClient.Fetched> fetched = gutenbergClient.fetchFirstAvailable(urls);
-            if (fetched.isEmpty()) {
-                return; // o Gutenberg não tem texto para este título (404 em todos os endereços)
+
+            if (chapterRepository.existsByBookId(bookId)) {
+                chapterRepository.deleteAllByBookId(bookId);
             }
-            List<Chapter> chapters = GutenbergTextProcessor.process(fetched.get().text());
-            if (chapters.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "O texto baixado está vazio ou ilegível.");
+
+            ResponseStatusException lastImportError = null;
+            for (String url : urls) {
+                try {
+                    Optional<GutenbergClient.Fetched> fetched = gutenbergClient.fetchFirstAvailable(List.of(url));
+                    if (fetched.isEmpty()) {
+                        continue;
+                    }
+
+                    List<Chapter> chapters = GutenbergTextProcessor.process(fetched.get().text());
+                    if (chapters.isEmpty() || chapters.stream().allMatch(chapter -> chapter.content() == null || chapter.content().isBlank())) {
+                        log.warn("O endereço do Gutenberg não retornou texto aproveitável para o livro {}: {}", bookId, url);
+                        continue;
+                    }
+
+                    chapterRepository.saveAll(toEntities(book, chapters));
+                    rememberContentUrl(book, fetched.get().url());
+                    return;
+                } catch (ResponseStatusException ex) {
+                    lastImportError = ex;
+                    log.warn("Falha ao importar texto do livro {} usando {}: {}", bookId, url, ex.getReason());
+                }
             }
-            chapterRepository.saveAll(toEntities(book, chapters));
-            rememberContentUrl(book, fetched.get().url());
+
+            if (lastImportError != null) {
+                throw lastImportError;
+            }
+            log.info("O Project Gutenberg não disponibilizou texto puro para o livro {}.", bookId);
         }
     }
 
@@ -277,7 +298,7 @@ public class ReadingService {
         int total = chapters.size();
         int chapter = total == 0 ? 0 : Math.min(Math.max(valueOr(userBook.getCurrentChapter(), 1), 1), total);
         int paragraph = Math.max(valueOr(userBook.getCurrentParagraph(), 0), 0);
-        boolean officialText = book.getContentUrl() != null && !book.getContentUrl().isBlank();
+        boolean officialText = !chapters.isEmpty() && book.getContentUrl() != null && !book.getContentUrl().isBlank();
 
         return new ReaderStateDTO(
                 userBook.getId(),
