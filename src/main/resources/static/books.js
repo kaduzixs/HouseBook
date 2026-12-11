@@ -33,6 +33,9 @@
     FLYERS[t].forEach((e, i) => add('hp-fly', e, {
       '--y': `${rnd(15, 70)}%`, '--s': `${rnd(2, 3)}rem`, '--d': `${rnd(26, 40)}s`, '--delay': `${-rnd(0, 30)}s`, '--x': `${20 + i * 40}%`
     }));
+    for (let i = 0; i < 2; i += 1) add('hp-fly hp-broom', '🧹', {
+      '--y': `${rnd(18, 78)}%`, '--s': `${rnd(2.1, 2.7)}rem`, '--d': `${rnd(24, 34)}s`, '--delay': `${-rnd(0, 28)}s`, '--x': `${rnd(10, 80)}%`
+    });
     for (let i = 0; i < 4; i += 1) add('hp-fly hp-wand', '🪄', {
       '--y': `${rnd(10, 85)}%`, '--s': '1.6rem', '--d': `${rnd(14, 24)}s`, '--delay': `${-rnd(0, 24)}s`, '--x': `${rnd(10, 80)}%`
     });
