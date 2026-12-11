@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="/books.css">
 
     <script src="/books.js" defer></script>
-    <script src="/books-theme.js" defer></script>
+    <script src="/book-app.js" defer></script>
 </head>
 
 <body>
@@ -36,6 +36,9 @@
     <div class="floating-book floating-book-two">▤</div>
     <div class="floating-book floating-book-three">✧</div>
     <div class="floating-book floating-book-four">▣</div>
+    <div class="library-broom" aria-hidden="true">🧹</div>
+    <div class="library-wand" aria-hidden="true">🪄</div>
+    <div class="library-owl" aria-hidden="true">🦉</div>
 </div>
 
 <!-- CABEÇALHO -->
@@ -66,32 +69,32 @@
             <span aria-hidden="true">⌕</span>
 
             <input
-                id="global-search"
-                type="search"
-                placeholder="Buscar livros, autores..."
-                aria-label="Buscar livros e autores"
+                    id="global-search"
+                    type="search"
+                    placeholder="Buscar livros, autores..."
+                    aria-label="Buscar livros e autores"
             >
 
             <button type="submit" aria-label="Pesquisar">↵</button>
         </form>
 
         <button
-            id="access-toggle"
-            class="tool-button"
-            type="button"
-            aria-expanded="false"
-            aria-controls="access-panel"
-            title="Acessibilidade"
+                id="access-toggle"
+                class="tool-button"
+                type="button"
+                aria-expanded="false"
+                aria-controls="access-panel"
+                title="Acessibilidade"
         >◐</button>
 
         <div class="profile-menu-wrap">
 
             <button
-                id="profile-menu-toggle"
-                class="profile-trigger"
-                type="button"
-                aria-expanded="false"
-                aria-controls="profile-menu"
+                    id="profile-menu-toggle"
+                    class="profile-trigger"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="profile-menu"
             >
                 <span class="avatar">
                     <img id="profile-photo" alt="" hidden>
@@ -122,9 +125,9 @@
                 </button>
 
                 <button
-                    type="button"
-                    id="logout-button"
-                    class="logout-option"
+                        type="button"
+                        id="logout-button"
+                        class="logout-option"
                 >
                     ↗ Sair da conta
                 </button>
@@ -136,10 +139,10 @@
 
 <!-- ACESSIBILIDADE -->
 <aside
-    class="access-panel"
-    id="access-panel"
-    hidden
-    aria-label="Opções de acessibilidade"
+        class="access-panel"
+        id="access-panel"
+        hidden
+        aria-label="Opções de acessibilidade"
 >
 
     <div class="panel-heading">
@@ -149,10 +152,10 @@
         </div>
 
         <button
-            id="close-access"
-            class="icon-button"
-            type="button"
-            aria-label="Fechar"
+                id="close-access"
+                class="icon-button"
+                type="button"
+                aria-label="Fechar"
         >×</button>
     </div>
 
@@ -174,10 +177,10 @@
         <span class="control-label">Aparência</span>
 
         <button
-            class="contrast-button"
-            id="appearance-toggle"
-            type="button"
-            aria-pressed="false"
+                class="contrast-button"
+                id="appearance-toggle"
+                type="button"
+                aria-pressed="false"
         >
             Ativar modo claro
         </button>
@@ -187,10 +190,10 @@
         <span class="control-label">Contraste</span>
 
         <button
-            id="contrast-toggle"
-            class="contrast-button"
-            type="button"
-            aria-pressed="false"
+                id="contrast-toggle"
+                class="contrast-button"
+                type="button"
+                aria-pressed="false"
         >
             Ativar alto contraste
         </button>
@@ -208,11 +211,11 @@
         <div class="house-choice-grid" role="group" aria-label="Escolher casa de Hogwarts">
 
             <button
-                class="house-card house-slytherin"
-                data-theme-choice="forest"
-                type="button"
-                aria-label="Sonserina, serpente, verde e prata"
-                aria-pressed="true"
+                    class="house-card house-slytherin"
+                    data-theme-choice="forest"
+                    type="button"
+                    aria-label="Sonserina, serpente, verde e prata"
+                    aria-pressed="true"
             >
                 <span class="house-card-art">
                     <span class="house-crest" aria-hidden="true">🐍</span>
@@ -226,11 +229,11 @@
             </button>
 
             <button
-                class="house-card house-gryffindor"
-                data-theme-choice="ember"
-                type="button"
-                aria-label="Grifinória, leão, vermelho e dourado"
-                aria-pressed="false"
+                    class="house-card house-gryffindor"
+                    data-theme-choice="ember"
+                    type="button"
+                    aria-label="Grifinória, leão, vermelho e dourado"
+                    aria-pressed="false"
             >
                 <span class="house-card-art">
                     <span class="house-crest" aria-hidden="true">🦁</span>
@@ -244,11 +247,11 @@
             </button>
 
             <button
-                class="house-card house-ravenclaw"
-                data-theme-choice="violet"
-                type="button"
-                aria-label="Corvinal, águia, azul e bronze"
-                aria-pressed="false"
+                    class="house-card house-ravenclaw"
+                    data-theme-choice="violet"
+                    type="button"
+                    aria-label="Corvinal, águia, azul e bronze"
+                    aria-pressed="false"
             >
                 <span class="house-card-art">
                     <span class="house-crest" aria-hidden="true">🦅</span>
@@ -262,11 +265,11 @@
             </button>
 
             <button
-                class="house-card house-hufflepuff"
-                data-theme-choice="ocean"
-                type="button"
-                aria-label="Lufa-Lufa, texugo, amarelo e preto"
-                aria-pressed="false"
+                    class="house-card house-hufflepuff"
+                    data-theme-choice="ocean"
+                    type="button"
+                    aria-label="Lufa-Lufa, texugo, amarelo e preto"
+                    aria-pressed="false"
             >
                 <span class="house-card-art">
                     <span class="house-crest" aria-hidden="true">🦡</span>
@@ -312,9 +315,9 @@
         </div>
 
         <button
-            id="reset-generic-color"
-            class="reset-color-button"
-            type="button"
+                id="reset-generic-color"
+                class="reset-color-button"
+                type="button"
         >
             Usar cor do tema
         </button>
@@ -442,10 +445,10 @@
             <label class="small-search">
                 <span>⌕</span>
                 <input
-                    id="library-search"
-                    type="search"
-                    placeholder="Filtrar minha estante..."
-                    aria-label="Filtrar minha estante"
+                        id="library-search"
+                        type="search"
+                        placeholder="Filtrar minha estante..."
+                        aria-label="Filtrar minha estante"
                 >
             </label>
 
@@ -489,11 +492,11 @@
                 <span aria-hidden="true">⌕</span>
 
                 <input
-                    id="book-search"
-                    type="search"
-                    placeholder="Pesquise por título, autor ou assunto..."
-                    aria-label="Pesquisar livros"
-                    required
+                        id="book-search"
+                        type="search"
+                        placeholder="Pesquise por título, autor ou assunto..."
+                        aria-label="Pesquisar livros"
+                        required
                 >
 
                 <button type="submit">
@@ -521,10 +524,10 @@
                     <span>Gênero ou assunto</span>
 
                     <input
-                        id="book-topic"
-                        list="book-topics"
-                        aria-label="Gênero ou assunto"
-                        placeholder="Ex.: romance"
+                            id="book-topic"
+                            list="book-topics"
+                            aria-label="Gênero ou assunto"
+                            placeholder="Ex.: romance"
                     >
 
                     <datalist id="book-topics">
@@ -615,10 +618,10 @@
     </section>
 
     <p
-        id="page-feedback"
-        class="page-feedback"
-        role="status"
-        aria-live="polite"
+            id="page-feedback"
+            class="page-feedback"
+            role="status"
+            aria-live="polite"
     ></p>
 
 </main>
@@ -636,10 +639,10 @@
     <form id="profile-form" enctype="multipart/form-data">
 
         <button
-            class="dialog-close"
-            type="button"
-            data-close-dialog="profile-dialog"
-            aria-label="Fechar"
+                class="dialog-close"
+                type="button"
+                data-close-dialog="profile-dialog"
+                aria-label="Fechar"
         >×</button>
 
         <p class="eyebrow">SUA IDENTIDADE</p>
@@ -664,26 +667,26 @@
         </label>
 
         <input
-            id="profile-photo-input"
-            class="visually-hidden"
-            type="file"
-            name="foto"
-            accept="image/jpeg,image/png,image/webp"
+                id="profile-photo-input"
+                class="visually-hidden"
+                type="file"
+                name="foto"
+                accept="image/jpeg,image/png,image/webp"
         >
 
         <label for="edit-name">Nome de exibição</label>
 
         <input
-            id="edit-name"
-            name="name"
-            maxlength="100"
-            required
+                id="edit-name"
+                name="name"
+                maxlength="100"
+                required
         >
 
         <p
-            id="profile-feedback"
-            class="form-feedback"
-            role="status"
+                id="profile-feedback"
+                class="form-feedback"
+                role="status"
         ></p>
 
         <button class="primary-button full-button" type="submit">
@@ -696,9 +699,9 @@
 
 <!-- LEITOR DIGITAL -->
 <dialog
-    id="reader-dialog"
-    class="reader-dialog"
-    aria-labelledby="reader-book-title"
+        id="reader-dialog"
+        class="reader-dialog"
+        aria-labelledby="reader-book-title"
 >
 
     <div class="reader-toolbar">
@@ -713,21 +716,21 @@
         </div>
 
         <button
-            id="reader-close"
-            type="button"
-            class="reader-tool"
-            aria-label="Fechar leitor"
+                id="reader-close"
+                type="button"
+                class="reader-tool"
+                aria-label="Fechar leitor"
         >×</button>
 
     </div>
 
     <div
-        class="reader-progress"
-        role="progressbar"
-        aria-label="Progresso da leitura"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
+            class="reader-progress"
+            role="progressbar"
+            aria-label="Progresso da leitura"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
     >
         <span id="reader-progress-bar"></span>
     </div>
@@ -737,10 +740,10 @@
         <aside class="reader-sidebar">
 
             <img
-                id="reader-cover"
-                class="reader-cover"
-                alt=""
-                hidden
+                    id="reader-cover"
+                    class="reader-cover"
+                    alt=""
+                    hidden
             >
 
             <h2>Conteúdo</h2>
@@ -762,15 +765,15 @@
                 <div class="reader-controls">
 
                     <button
-                        id="reader-smaller"
-                        type="button"
-                        aria-label="Diminuir fonte"
+                            id="reader-smaller"
+                            type="button"
+                            aria-label="Diminuir fonte"
                     >A−</button>
 
                     <button
-                        id="reader-larger"
-                        type="button"
-                        aria-label="Aumentar fonte"
+                            id="reader-larger"
+                            type="button"
+                            aria-label="Aumentar fonte"
                     >A+</button>
 
                     <select id="reader-theme" aria-label="Tema do leitor">
@@ -782,10 +785,10 @@
                 </div>
 
                 <div
-                    id="reader-loading"
-                    class="reader-loading"
-                    role="status"
-                    hidden
+                        id="reader-loading"
+                        class="reader-loading"
+                        role="status"
+                        hidden
                 >
                     <span class="spinner" aria-hidden="true"></span>
                     <p id="reader-loading-text">Preparando seu livro...</p>
@@ -806,10 +809,10 @@
                     </p>
 
                     <button
-                        id="reader-retry"
-                        class="primary-button"
-                        type="button"
-                        hidden
+                            id="reader-retry"
+                            class="primary-button"
+                            type="button"
+                            hidden
                     >
                         Tentar novamente
                     </button>
@@ -817,10 +820,10 @@
                     <form id="reader-upload-form">
 
                         <input
-                            id="reader-file"
-                            type="file"
-                            accept=".txt,text/plain"
-                            required
+                                id="reader-file"
+                                type="file"
+                                accept=".txt,text/plain"
+                                required
                         >
 
                         <button class="primary-button" type="submit">
@@ -833,9 +836,9 @@
                 <div class="reader-pagination">
 
                     <button
-                        id="reader-previous"
-                        class="reader-tool"
-                        type="button"
+                            id="reader-previous"
+                            class="reader-tool"
+                            type="button"
                     >
                         ← Anterior
                     </button>
@@ -843,9 +846,9 @@
                     <span id="reader-position">Capítulo 0</span>
 
                     <button
-                        id="reader-next"
-                        class="reader-tool"
-                        type="button"
+                            id="reader-next"
+                            class="reader-tool"
+                            type="button"
                     >
                         Próximo →
                     </button>
@@ -864,10 +867,10 @@
 <dialog id="book-dialog" class="site-dialog book-dialog">
 
     <button
-        class="dialog-close"
-        id="dialog-close"
-        type="button"
-        aria-label="Fechar"
+            class="dialog-close"
+            id="dialog-close"
+            type="button"
+            aria-label="Fechar"
     >×</button>
 
     <div id="dialog-content"></div>
