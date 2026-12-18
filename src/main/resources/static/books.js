@@ -1,108 +1,240 @@
 'use strict';
 (() => {
   const root = document.documentElement;
+  const KEY = { theme: 'hb-theme', font: 'hb-font', mode: 'hb-mode', contrast: 'hb-contrast', color: 'hb-color' };
+
+  const HOUSES = {
+    forest: { animal: '🐍', bar: '#0e2a1e' },
+    ember: { animal: '🦁', bar: '#2e0e13' },
+    violet: { animal: '🦅', bar: '#10213f' },
+    ocean: { animal: '🦡', bar: '#241f10' }
+  };
+
+  const COLORS = {
+    pink: '#ec8fbd', red: '#e05252', orange: '#ed9848', yellow: '#e6c64e',
+    green: '#72ad65', blue: '#5799df', purple: '#9a78d5', cyan: '#48bfc3',
+    black: '#aeb5bf', white: '#ffffff'
+  };
+
+  const FLYERS = {
+    forest: ['🐍', '🦎'],
+    ember: ['🦁', '🔥'],
+    violet: ['🦅', '🪶'],
+    ocean: ['🦡', '🌻']
+  };
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
   };
-  /* Mesmas chaves do auth.js: a escolha feita no login vale aqui, e vice-versa */
-  const KEY = { theme: 'hb-theme', font: 'hb-font', mode: 'hb-mode', contrast: 'hb-contrast', color: 'hb-color' };
-  const ANIMALS = { forest: '🐍', ember: '🦁', violet: '🦅', ocean: '🦡' };
-  const FLYERS = { forest: ['🐍', '🦎'], ember: ['🦁', '🔥'], violet: ['🦅', '🪶'], ocean: ['🦡', '🌻'] };
-  const BAR = { forest: '#101d16', ember: '#2e0e13', violet: '#10213f', ocean: '#241f10' };
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const theme = () => root.dataset.theme || 'forest';
-  const $ = (s) => document.querySelector(s);
 
-  function build() {
+  function setPressed(selector, key, value) {
+    $$(selector).forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset[key] === value)));
+  }
+
+  function applyTheme(value) {
+    const theme = HOUSES[value] ? value : 'forest';
+    root.dataset.theme = theme;
+
+    const guardian = $('.bg-animal');
+    if (guardian) guardian.textContent = HOUSES[theme].animal;
+
+    const heroAnimal = $('#hero-house-animal');
+    if (heroAnimal) heroAnimal.textContent = HOUSES[theme].animal;
+
+    $('meta[name="theme-color"]')?.setAttribute('content', HOUSES[theme].bar);
+    setPressed('[data-theme-choice]', 'themeChoice', theme);
+    store.set(KEY.theme, theme);
+  }
+
+  function applyFont(value) {
+    const font = value === 'large' ? 'large' : 'normal';
+    root.dataset.font = font;
+    root.style.setProperty('--f', font === 'large' ? '1.2' : '1');
+    setPressed('[data-font-choice]', 'fontChoice', font);
+    store.set(KEY.font, font);
+  }
+
+  function applyMode(light) {
+    if (light) root.dataset.mode = 'light';
+    else delete root.dataset.mode;
+
+    const btn = $('#appearance-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(Boolean(light)));
+      btn.textContent = light ? 'Ativar modo noturno' : 'Ativar modo claro';
+    }
+
+    store.set(KEY.mode, light ? 'light' : null);
+  }
+
+  function applyContrast(high) {
+    if (high) root.dataset.contrast = 'high';
+    else delete root.dataset.contrast;
+
+    const btn = $('#contrast-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(Boolean(high)));
+      btn.textContent = high ? 'Desativar alto contraste' : 'Ativar alto contraste';
+    }
+
+    store.set(KEY.contrast, high ? '1' : null);
+  }
+
+  function applyColor(name) {
+    const color = COLORS[name] ? name : '';
+
+    if (color) {
+      const hex = COLORS[color];
+      const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+
+      root.dataset.color = color;
+      root.style.setProperty('--accent', hex);
+      root.style.setProperty('--on',
+        (rgb[0]*299 + rgb[1]*587 + rgb[2]*114)/1000 > 140 ? '#111' : '#fff');
+    } else {
+      delete root.dataset.color;
+      root.style.removeProperty('--accent');
+      root.style.removeProperty('--on');
+    }
+
+    setPressed('[data-color-choice]', 'colorChoice', color);
+    store.set(KEY.color, color || null);
+  }
+
+  function bindAccessibilityPanel() {
+    const panel = $('#access-panel');
+    const toggle = $('#access-toggle');
+
+    if (!panel || !toggle) return;
+
+    const setOpen = open => {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) $('#close-access')?.focus();
+    };
+
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    $('#close-access')?.addEventListener('click', () => setOpen(false));
+
+    $('#menu-access-button')?.addEventListener('click', () => {
+      $('#profile-menu').hidden = true;
+      $('#profile-menu-toggle')?.setAttribute('aria-expanded', 'false');
+      setOpen(true);
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) setOpen(false);
+    });
+  }
+
+  function bindProfileMenu() {
+    const button = $('#profile-menu-toggle');
+    const menu = $('#profile-menu');
+
+    if (!button || !menu) return;
+
+    // O clique de abrir/fechar é gerenciado pelo book-app.js; aqui só fechamos ao clicar fora.
+    document.addEventListener('click', event => {
+      if (!menu.hidden && !event.target.closest('.profile-menu-wrap')) {
+        menu.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  function buildScene() {
     const scene = $('.forest-scene');
     if (!scene) return;
+
     scene.querySelector('.hp-layer')?.remove();
+
     const layer = document.createElement('div');
     layer.className = 'hp-layer';
     layer.setAttribute('aria-hidden', 'true');
-    const add = (cls, text, vars) => {
+
+    const add = (cls, text, vars = {}) => {
       const el = document.createElement('span');
       el.className = cls;
       el.textContent = text;
-      Object.entries(vars).forEach(([k, v]) => el.style.setProperty(k, v));
+      Object.entries(vars).forEach(([key, val]) => el.style.setProperty(key, val));
       layer.append(el);
     };
-    const t = theme();
-    add('hp-guardian', ANIMALS[t], {});
-    FLYERS[t].forEach((e, i) => add('hp-fly', e, {
-      '--y': `${rnd(15, 70)}%`, '--s': `${rnd(2, 3)}rem`, '--d': `${rnd(26, 40)}s`, '--delay': `${-rnd(0, 30)}s`, '--x': `${20 + i * 40}%`
+
+    const theme = root.dataset.theme || 'forest';
+    const rnd = (a,b) => a + Math.random()*(b-a);
+
+    add('hp-guardian', HOUSES[theme].animal);
+
+    FLYERS[theme].forEach((emoji,i) => add('hp-fly', emoji, {
+      '--y':`${rnd(15,70)}%`,
+      '--s':`${rnd(2,3)}rem`,
+      '--d':`${rnd(26,40)}s`,
+      '--delay':`${-rnd(0,30)}s`,
+      '--x':`${20+i*40}%`
     }));
-    for (let i = 0; i < 2; i += 1) add('hp-fly hp-broom', '🧹', {
-      '--y': `${rnd(18, 78)}%`, '--s': `${rnd(2.1, 2.7)}rem`, '--d': `${rnd(24, 34)}s`, '--delay': `${-rnd(0, 28)}s`, '--x': `${rnd(10, 80)}%`
+
+    for(let i=0;i<2;i++) add('hp-fly hp-broom','🧹',{
+      '--y':`${rnd(18,78)}%`,
+      '--s':'2.3rem',
+      '--d':`${rnd(24,34)}s`,
+      '--delay':`${-rnd(0,28)}s`,
+      '--x':`${rnd(10,80)}%`
     });
-    for (let i = 0; i < 4; i += 1) add('hp-fly hp-wand', '🪄', {
-      '--y': `${rnd(10, 85)}%`, '--s': '1.6rem', '--d': `${rnd(14, 24)}s`, '--delay': `${-rnd(0, 24)}s`, '--x': `${rnd(10, 80)}%`
+
+    for(let i=0;i<4;i++) add('hp-fly hp-wand','🪄',{
+      '--y':`${rnd(10,85)}%`,
+      '--s':'1.6rem',
+      '--d':`${rnd(14,24)}s`,
+      '--delay':`${-rnd(0,24)}s`,
+      '--x':`${rnd(10,80)}%`
     });
-    for (let i = 0; i < 5; i += 1) add('hp-fly hp-tome', i % 2 ? '📖' : '📚', {
-      '--y': `${rnd(12, 88)}%`, '--s': `${rnd(1.6, 2.4)}rem`, '--d': `${rnd(30, 48)}s`, '--delay': `${-rnd(0, 40)}s`, '--o': '.5', '--x': `${rnd(10, 80)}%`
+
+    for(let i=0;i<5;i++) add('hp-fly hp-tome',i%2?'📖':'📚',{
+      '--y':`${rnd(12,88)}%`,
+      '--s':'2rem',
+      '--d':`${rnd(30,48)}s`,
+      '--delay':`${-rnd(0,40)}s`,
+      '--o':'.5',
+      '--x':`${rnd(10,80)}%`
     });
-    for (let i = 0; i < 6; i += 1) add('hp-candle', '🕯️', {
-      '--x': `${8 + i * 17 + rnd(-3, 3)}%`, '--y': `${rnd(3, 12)}%`, '--rope': `${rnd(30, 90)}px`, '--delay': `${-rnd(0, 5)}s`
+
+    for(let i=0;i<6;i++) add('hp-candle','🕯️',{
+      '--x':`${8+i*17+rnd(-3,3)}%`,
+      '--y':`${rnd(3,12)}%`,
+      '--rope':`${rnd(30,90)}px`,
+      '--delay':`${-rnd(0,5)}s`
     });
+
     scene.append(layer);
-    const hero = $('#hero-house-animal');
-    if (hero) hero.textContent = ANIMALS[t];
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', BAR[t] || BAR.forest);
   }
 
-  /* Restaura o que foi salvo (inclusive na tela de login) usando os próprios botões do painel */
-  function restore() {
-    const t = store.get(KEY.theme), f = store.get(KEY.font), c = store.get(KEY.color);
-    const click = (sel) => document.querySelector(sel)?.click();
-    if (t && t !== root.dataset.theme) { click(`[data-theme-choice="${t}"]`); root.dataset.theme = t; }
-    if (f && f !== root.dataset.font) { click(`[data-font-choice="${f}"]`); root.dataset.font = f; }
-    if (c && c !== root.dataset.color) { click(`[data-color-choice="${c}"]`); root.dataset.color = c; }
-    if (store.get(KEY.contrast) === '1' && root.dataset.contrast !== 'high') {
-      click('#contrast-toggle'); root.dataset.contrast = 'high';
-      $('#contrast-toggle')?.setAttribute('aria-pressed', 'true');
-    }
-    if (store.get(KEY.mode) === 'light') root.dataset.mode = 'light';
-    syncMode();
-  }
-
-  function syncMode() {
-    const btn = $('#appearance-toggle');
-    if (!btn) return;
-    const light = root.dataset.mode === 'light';
-    btn.setAttribute('aria-pressed', String(light));
-    btn.textContent = light ? 'Ativar modo noturno' : 'Ativar modo claro';
-  }
-
-  /* O botão de modo claro não tinha ação na books.js: ligamos aqui */
-  function bindAppearance() {
-    const btn = $('#appearance-toggle');
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      const light = root.dataset.mode !== 'light';
-      light ? root.dataset.mode = 'light' : delete root.dataset.mode;
-      syncMode();
-    });
-  }
-
-  /* Persiste qualquer mudança de atributo (feita pela books.js ou por nós) */
-  function persist() {
-    store.set(KEY.theme, root.dataset.theme || null);
-    store.set(KEY.font, root.dataset.font || null);
-    store.set(KEY.mode, root.dataset.mode === 'light' ? 'light' : null);
-    store.set(KEY.contrast, root.dataset.contrast === 'high' ? '1' : null);
-    store.set(KEY.color, root.dataset.color || null);
-  }
-
-  let lastTheme = null;
   document.addEventListener('DOMContentLoaded', () => {
-    restore();
-    bindAppearance();
-    build();
-    lastTheme = theme();
-    new MutationObserver(() => {
-      persist();
-      if (theme() !== lastTheme) { lastTheme = theme(); build(); }
-    }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-font', 'data-mode', 'data-contrast', 'data-color'] });
+    // Restore preferences directly; do not simulate clicks, so restoration is reliable.
+    applyTheme(store.get(KEY.theme));
+    applyFont(store.get(KEY.font));
+    applyMode(store.get(KEY.mode) === 'light');
+    applyContrast(store.get(KEY.contrast) === '1');
+    applyColor(store.get(KEY.color));
+
+    $$('[data-theme-choice]').forEach(btn => btn.addEventListener('click', () => {
+      applyColor('');
+      applyTheme(btn.dataset.themeChoice);
+      buildScene();
+    }));
+
+    $$('[data-font-choice]').forEach(btn => btn.addEventListener('click', () => applyFont(btn.dataset.fontChoice)));
+    $$('[data-color-choice]').forEach(btn => btn.addEventListener('click', () => applyColor(btn.dataset.colorChoice)));
+
+    $('#reset-generic-color')?.addEventListener('click', () => applyColor(''));
+    $('#appearance-toggle')?.addEventListener('click', () => applyMode(root.dataset.mode !== 'light'));
+    $('#contrast-toggle')?.addEventListener('click', () => applyContrast(root.dataset.contrast !== 'high'));
+
+    bindAccessibilityPanel();
+    bindProfileMenu();
+    buildScene();
   });
 })();
