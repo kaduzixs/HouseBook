@@ -1,4 +1,4 @@
-/* HouseBook — avaliações da comunidade. Requisições usam sessão e CSRF do Spring Security. */
+/* The Magic House — avaliações da comunidade. Requisições usam sessão e CSRF do Spring Security. */
 (() => {
   'use strict';
   const API = '/api/reviews';
@@ -35,7 +35,7 @@
   dialog.className = 'hb-review-dialog';
   dialog.setAttribute('aria-labelledby','hb-review-title');
   dialog.innerHTML = `
-    <div class="hb-review-row"><h2 id="hb-review-title">📜 Comunidade HouseBook</h2><button id="hb-review-close" type="button">Fechar ✕</button></div>
+    <div class="hb-review-row"><h2 id="hb-review-title">📜 Comunidade The Magic House</h2><button id="hb-review-close" type="button">Fechar ✕</button></div>
     <p>Compartilhe sua opinião e descubra avaliações de outros leitores.</p>
     <label for="hb-review-book">Livro da sua biblioteca</label><select id="hb-review-book"><option value="">Carregando livros…</option></select>
     <div id="hb-review-summary" aria-live="polite"></div>
