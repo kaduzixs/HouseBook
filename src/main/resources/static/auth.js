@@ -35,11 +35,13 @@
       color: 'hb-color'
     };
 
+    // 'magic' é o tema padrão (noite azul e ouro); as demais são as casas.
     const HOUSES = {
-      forest: { animal: '🐍', bar: '#0e2a1e' },
-      ember: { animal: '🦁', bar: '#2e0e13' },
-      violet: { animal: '🦅', bar: '#10213f' },
-      ocean: { animal: '🦡', bar: '#241f10' }
+      magic: { bar: '#0a0f2e' },
+      forest: { bar: '#0e2a1e' },
+      ember: { bar: '#2e0e13' },
+      violet: { bar: '#10213f' },
+      ocean: { bar: '#241f10' }
     };
 
     const COLORS = {
@@ -54,22 +56,6 @@
       black: '#aeb5bf',
       white: '#ffffff'
     };
-
-    const scene = $('.forest-scene');
-    let animal = $('.bg-animal');
-
-    if (scene && !animal) {
-      animal = document.createElement('div');
-      animal.className = 'bg-animal';
-      animal.setAttribute('aria-hidden', 'true');
-      scene.append(animal);
-
-      ['wand-a', 'wand-b'].forEach(c => {
-        const w = document.createElement('div');
-        w.className = 'wand ' + c;
-        scene.append(w);
-      });
-    }
 
     function setPressed(selector, attribute, value) {
       $$(selector).forEach(b => {
@@ -109,13 +95,9 @@
     }
 
     function applyTheme(t) {
-      if (!HOUSES[t]) t = 'forest';
+      if (!HOUSES[t]) t = 'magic';
 
       root.dataset.theme = t;
-
-      if (animal) {
-        animal.textContent = HOUSES[t].animal;
-      }
 
       const meta = $('meta[name="theme-color"]');
 
