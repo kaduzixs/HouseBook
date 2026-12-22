@@ -3,7 +3,8 @@
 
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-    const state = { books: [], results: [], currentBook: null, chapters: [], chapter: 0, paragraph: 0, csrf: null };
+    const state = { books: [], results: [], currentBook: null, chapters: [], chapter: 0, paragraph: 0, csrf: null, filter: 'all' };
+    const PLACEHOLDER = '/images/book-placeholder.svg';
 
     async function request(url, options = {}) {
         const method = (options.method || 'GET').toUpperCase();
@@ -49,7 +50,7 @@
         cover.alt = `Capa de ${book.title || 'livro'}`;
         cover.loading = 'lazy';
         cover.src = book.thumbnail || coverUrl(book);
-        cover.onerror = () => { cover.onerror = null; cover.src = '/images/book-placeholder.png'; };
+        cover.onerror = () => { cover.onerror = null; cover.src = PLACEHOLDER; };
         const body = document.createElement('div');
         body.className = 'book-card-body';
         const title = document.createElement('h3');
@@ -69,7 +70,9 @@
     function renderBooks() {
         const library = state.books;
         const query = ($('#library-search')?.value || '').toLocaleLowerCase('pt-BR');
-        const filtered = library.filter(book => `${book.title} ${book.authors}`.toLocaleLowerCase('pt-BR').includes(query));
+        const filtered = library
+            .filter(book => state.filter === 'all' || book.readingStatus === state.filter)
+            .filter(book => `${book.title} ${book.authors}`.toLocaleLowerCase('pt-BR').includes(query));
         const grid = $('#library-grid');
         grid.replaceChildren(...filtered.map(book => card(book, true)));
         $('#library-empty').hidden = filtered.length > 0;
@@ -89,14 +92,70 @@
     async function loadDiscover() {
         const data = await request('/api/books/new');
         state.results = data?.results || [];
-        const grid = $('#discover-grid');
-        grid.replaceChildren(...state.results.map(item => card({
+        const toBook = item => ({
             googleBookId: String(item.id),
             title: item.title,
             authors: (item.authors || []).map(a => a.name).join(', '),
             thumbnail: item.formats?.['image/jpeg'] || ''
-        })));
+        });
+        $('#discover-grid').replaceChildren(...state.results.map(item => card(toBook(item))));
         $('#discover-empty').hidden = state.results.length > 0;
+        // Vitrine "Livros Disponíveis" da página inicial: os cinco mais populares.
+        $('#home-books-grid')?.replaceChildren(...state.results.slice(0, 5).map(item => card(toBook(item))));
+        const homeEmpty = $('#home-books-empty');
+        if (homeEmpty) homeEmpty.hidden = state.results.length > 0;
+    }
+
+    // Avaliações da comunidade no pergaminho da página inicial (somente textContent: nada de HTML vindo do servidor).
+    async function loadHomeReviews() {
+        const box = $('#home-reviews');
+        if (!box) return;
+        try {
+            const list = await request('/api/reviews/global');
+            const items = (Array.isArray(list) ? list : []).slice(0, 3).map(review => {
+                const item = document.createElement('article');
+                item.className = 'review-item';
+                const avatar = document.createElement('span');
+                avatar.className = 'review-avatar';
+                avatar.setAttribute('aria-hidden', 'true');
+                avatar.textContent = (review.userName || '?').trim().charAt(0).toUpperCase() || '?';
+                const body = document.createElement('div');
+                const who = document.createElement('div');
+                who.className = 'review-who';
+                const name = document.createElement('strong');
+                name.textContent = review.userName || 'Leitor';
+                const rating = Math.max(0, Math.min(5, Number(review.rating) || 0));
+                const stars = document.createElement('span');
+                stars.className = 'review-stars';
+                stars.setAttribute('aria-label', `${rating} de 5 estrelas`);
+                stars.textContent = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+                who.append(name, stars);
+                const quote = document.createElement('p');
+                quote.className = 'review-quote';
+                quote.textContent = `“${review.comment || ''}”`;
+                const date = document.createElement('span');
+                date.className = 'review-date';
+                const when = review.createdAt ? new Date(review.createdAt) : null;
+                date.textContent = [review.bookTitle, when && !isNaN(when) ? when.toLocaleDateString('pt-BR') : '']
+                    .filter(Boolean).join(' · ');
+                body.append(who, quote, date);
+                item.append(avatar, body);
+                return item;
+            });
+            if (!items.length) {
+                const empty = document.createElement('p');
+                empty.className = 'review-empty';
+                empty.textContent = 'Ainda não há avaliações. Seja o primeiro a compartilhar sua opinião!';
+                box.replaceChildren(empty);
+            } else {
+                box.replaceChildren(...items);
+            }
+        } catch (_) {
+            const fail = document.createElement('p');
+            fail.className = 'review-empty';
+            fail.textContent = 'Não foi possível carregar as avaliações agora.';
+            box.replaceChildren(fail);
+        }
     }
 
     async function searchBooks(event) {
@@ -133,12 +192,18 @@
     }
 
     function showView(view) {
-        ['library', 'discover', 'history'].forEach(name => {
+        ['home', 'library', 'discover', 'history'].forEach(name => {
             const el = $(`#${name}-view`);
             if (el) el.hidden = name !== view;
-            const nav = $(`[data-view="${name}"]`);
-            nav?.classList.toggle('active', name === view);
         });
+        // O histórico faz parte de "Minha Leitura" no menu.
+        const navView = view === 'history' ? 'library' : view;
+        $$('.nav-link[data-view]').forEach(nav => {
+            const active = nav.dataset.view === navView;
+            nav.classList.toggle('active', active);
+            if (active) nav.setAttribute('aria-current', 'page'); else nav.removeAttribute('aria-current');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderChapter(chapter) {
@@ -239,11 +304,19 @@
             $('#menu-profile-name').textContent = user.name;
             $('#profile-email').textContent = user.email;
             $('#profile-initial').textContent = (user.name || 'H').charAt(0).toUpperCase();
-            await Promise.all([loadLibrary(), loadDiscover()]);
+            await Promise.all([loadLibrary(), loadDiscover(), loadHomeReviews()]);
         } catch (error) { feedback(error.message, true); }
     }
 
     $$('[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
+    $$('[data-open-discover]').forEach(button => button.addEventListener('click', () => showView('discover')));
+    $$('[data-filter]').forEach(button => button.addEventListener('click', () => {
+        state.filter = button.dataset.filter;
+        $$('[data-filter]').forEach(b => b.classList.toggle('active', b === button));
+        renderBooks();
+    }));
+    $('#home-reviews-open')?.addEventListener('click', () => $('#community-nav-button')?.click());
+    $('#nav-profile-button')?.addEventListener('click', () => $('#edit-profile-button')?.click());
     $('#discover-button')?.addEventListener('click', () => showView('discover'));
     $('#discover-button')?.addEventListener('click', () => $('#book-search')?.focus());
     $('#global-search-form')?.addEventListener('submit', searchBooks);
