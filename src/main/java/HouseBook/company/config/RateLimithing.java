@@ -4,6 +4,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import HouseBook.company.util.ClientIp;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -27,6 +29,11 @@ public class RateLimithing extends OncePerRequestFilter {
     private static final String COVER_PATH = "/api/books/cover/";
 
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
+
+    /** Ligue (TRUST_PROXY=true) apenas atrás de um proxy confiável, como o Render. */
+    @Value("${housebook.security.trust-proxy:false}")
+    private boolean trustProxy;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
@@ -37,7 +44,7 @@ public class RateLimithing extends OncePerRequestFilter {
         }
 
         Limit limit = resolveLimit(request);
-        String clientIp = request.getRemoteAddr();
+        String clientIp = ClientIp.resolve(request.getRemoteAddr(), request.getHeader("X-Forwarded-For"), trustProxy);
         String key = clientIp + ":" + resolveGroup(request);
         long now = System.currentTimeMillis();
 

@@ -4,6 +4,9 @@ package HouseBook.company.service;
 import HouseBook.company.model.User.User;
 
 import HouseBook.company.model.User.UserRepository;
+import HouseBook.company.util.ImageSniffer;
+import HouseBook.company.util.LoginAttempts;
+import HouseBook.company.util.PasswordPolicy;
 import jakarta.transaction.Transactional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,6 +24,10 @@ public class UserService {
     private static final long MAX_PHOTO_SIZE = 2L * 1024 * 1024;
     private static final Set<String> ALLOWED_PHOTO_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
+    /** Hash BCrypt falso: gasta o mesmo tempo quando o e-mail não existe, evitando descobrir contas pelo tempo de resposta. */
+    private static final String DUMMY_HASH = "$2a$10$erB5dESMt6duLd/ZyhVvSOHP2OO..YZTTjmXYVXvkAszTQfGok.pG";
+    private final LoginAttempts attempts = new LoginAttempts(5, 15L * 60 * 1000);
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -45,8 +52,9 @@ public class UserService {
         if (emailNormalizado.length() > 254 || !EMAIL_PATTERN.matcher(emailNormalizado).matches()) {
             throw new IllegalArgumentException("Informe um e-mail válido.");
         }
-        if (password == null || password.length() < 8 || password.length() > 72) {
-            throw new IllegalArgumentException("A senha deve ter entre 8 e 72 caracteres.");
+        String passwordError = PasswordPolicy.validate(password);
+        if (passwordError != null) {
+            throw new IllegalArgumentException(passwordError);
         }
 
         byte[] fotoBytes = null;
@@ -65,6 +73,10 @@ public class UserService {
             }
             catch (IOException ex) {
                 throw new IllegalArgumentException("Não foi possível ler a foto enviada.");
+            }
+            contentType = ImageSniffer.detect(fotoBytes);
+            if (contentType == null) {
+                throw new IllegalArgumentException("O arquivo enviado não é uma imagem JPG, PNG ou WEBP válida.");
             }
         }
 
@@ -86,7 +98,28 @@ public class UserService {
             return Optional.empty();
         }
 
-        return userRepository.findByEmail(normalizarEmail(email)).filter(usuario -> usuario.getPassword() != null && !usuario.getPassword().isBlank() && passwordEncoder.matches(password, usuario.getPassword()));
+        String key = normalizarEmail(email);
+        long now = System.currentTimeMillis();
+        if (attempts.isLocked(key, now)) {
+            return Optional.empty();
+        }
+
+        Optional<User> found = userRepository.findByEmail(key);
+        if (found.isEmpty()) {
+            passwordEncoder.matches(password, DUMMY_HASH);
+            attempts.recordFailure(key, now);
+            return Optional.empty();
+        }
+
+        User usuario = found.get();
+        boolean ok = usuario.getPassword() != null && !usuario.getPassword().isBlank()
+                && passwordEncoder.matches(password, usuario.getPassword());
+        if (ok) {
+            attempts.recordSuccess(key);
+            return found;
+        }
+        attempts.recordFailure(key, now);
+        return Optional.empty();
     }
 
     @Transactional
@@ -106,8 +139,13 @@ public class UserService {
                 throw new IllegalArgumentException("A foto deve ser JPG, PNG ou WEBP.");
             }
             try {
-                user.setFoto(foto.getBytes());
-                user.setFotoContentType(type);
+                byte[] bytes = foto.getBytes();
+                String realType = ImageSniffer.detect(bytes);
+                if (realType == null) {
+                    throw new IllegalArgumentException("O arquivo enviado não é uma imagem JPG, PNG ou WEBP válida.");
+                }
+                user.setFoto(bytes);
+                user.setFotoContentType(realType);
             } catch (IOException ex) {
                 throw new IllegalArgumentException("Não foi possível ler a foto enviada.");
             }

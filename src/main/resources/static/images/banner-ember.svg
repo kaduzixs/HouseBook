@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 360">
+<defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe6a2"/><stop offset=".5" stop-color="#d9a93f"/><stop offset="1" stop-color="#8f6a26"/></linearGradient>
+<linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3232f"/><stop offset="1" stop-color="#4a0d17"/></linearGradient>
+<radialGradient id="shine" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<clipPath id="cl"><path d="M30 22 H250 V268 Q250 312 140 352 Q30 312 30 268 Z"/></clipPath>
+</defs>
+<rect x="14" y="8" width="252" height="10" rx="5" fill="url(#gold)" stroke="#5a3f12" stroke-width="1.2"/>
+<circle cx="12" cy="13" r="9" fill="url(#gold)" stroke="#5a3f12" stroke-width="1.2"/><circle cx="268" cy="13" r="9" fill="url(#gold)" stroke="#5a3f12" stroke-width="1.2"/>
+<path d="M140 0 v8" stroke="url(#gold)" stroke-width="4"/>
+<path d="M30 22 H250 V268 Q250 312 140 352 Q30 312 30 268 Z" fill="url(#cloth)"/>
+<g clip-path="url(#cl)"><rect x="30" y="22" width="11" height="330" fill="#fff" opacity="0.0"/><rect x="52" y="22" width="11" height="330" fill="#fff" opacity="0.045"/><rect x="74" y="22" width="11" height="330" fill="#fff" opacity="0.0"/><rect x="96" y="22" width="11" height="330" fill="#fff" opacity="0.045"/><rect x="118" y="22" width="11" height="330" fill="#fff" opacity="0.0"/><rect x="140" y="22" width="11" height="330" fill="#fff" opacity="0.045"/><rect x="162" y="22" width="11" height="330" fill="#fff" opacity="0.0"/><rect x="184" y="22" width="11" height="330" fill="#fff" opacity="0.045"/><rect x="206" y="22" width="11" height="330" fill="#fff" opacity="0.0"/><rect x="228" y="22" width="11" height="330" fill="#fff" opacity="0.045"/><rect x="30" y="22" width="220" height="330" fill="url(#shine)"/></g>
+<path d="M30 22 H250 V268 Q250 312 140 352 Q30 312 30 268 Z" fill="none" stroke="url(#gold)" stroke-width="5"/>
+<path d="M42 34 H238 V266 Q238 302 140 338 Q42 302 42 266 Z" fill="none" stroke="url(#gold)" stroke-width="1.8" opacity=".9"/>
+<path d="M140 344 l-6 -8 h12z" fill="url(#gold)"/>
+<path d="M14 115 l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffe9a8" opacity="0.8"/><path d="M268 75 l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffe9a8" opacity="0.7"/><path d="M22 245 l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffe9a8" opacity="0.6"/><path d="M262 225 l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffe9a8" opacity="0.85"/><path d="M140 1 l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffe9a8" opacity="0.0"/>
+<g transform="translate(140 130)">
+<path d="M-66 -78 H66 V18 Q66 62 0 92 Q-66 62 -66 18 Z" fill="#3a0a12" stroke="url(#gold)" stroke-width="4.5"/>
+<path d="M-58 -70 H58 V16 Q58 56 0 83 Q-58 56 -58 16 Z" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".7"/>
+<g transform="translate(-56 -70) scale(1.12)"><polygon points="50.0,4.0 56.1,15.5 65.7,6.8 67.5,19.7 79.6,14.8 76.8,27.5 89.8,27.0 82.9,38.0 95.3,42.0 85.0,50.0 95.3,58.0 82.9,62.0 89.8,73.0 76.8,72.5 79.6,85.2 67.5,80.3 65.7,93.2 56.1,84.5 50.0,96.0 43.9,84.5 34.3,93.2 32.5,80.3 20.4,85.2 23.2,72.5 10.2,73.0 17.1,62.0 4.7,58.0 15.0,50.0 4.7,42.0 17.1,38.0 10.2,27.0 23.2,27.5 20.4,14.8 32.5,19.7 34.3,6.8 43.9,15.5" fill="#d99a2b"/><circle cx="31" cy="30" r="8" fill="#f0c050"/><circle cx="69" cy="30" r="8" fill="#f0c050"/><circle cx="31" cy="30" r="4" fill="#d99a2b"/><circle cx="69" cy="30" r="4" fill="#d99a2b"/><ellipse cx="50" cy="53" rx="24" ry="27" fill="#f0c050"/><path d="M33 44 q7 -6 14 0 M53 44 q7 -6 14 0" stroke="#3a1a10" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M35 49 q6 -4 11 0 q-5 4 -11 0z M54 49 q6 -4 11 0 q-5 4 -11 0z" fill="#3a1a10"/><ellipse cx="50" cy="69" rx="14" ry="10" fill="#f8dd9a"/><path d="M43 60 h14 l-7 9z" fill="#3a1a10"/><path d="M50 69 v5 M50 74 q-6 5 -11 1 M50 74 q6 5 11 1" stroke="#3a1a10" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+</g>
+</svg>
