@@ -3,24 +3,19 @@
   const root = document.documentElement;
   const KEY = { theme: 'hb-theme', font: 'hb-font', mode: 'hb-mode', contrast: 'hb-contrast', color: 'hb-color' };
 
+  // 'magic' é o tema padrão (noite azul e ouro); as demais são as casas.
   const HOUSES = {
-    forest: { animal: '🐍', bar: '#0e2a1e' },
-    ember: { animal: '🦁', bar: '#2e0e13' },
-    violet: { animal: '🦅', bar: '#10213f' },
-    ocean: { animal: '🦡', bar: '#241f10' }
+    magic: { bar: '#0a0f2e' },
+    forest: { bar: '#0e2a1e' },
+    ember: { bar: '#2e0e13' },
+    violet: { bar: '#10213f' },
+    ocean: { bar: '#241f10' }
   };
 
   const COLORS = {
     pink: '#ec8fbd', red: '#e05252', orange: '#ed9848', yellow: '#e6c64e',
     green: '#72ad65', blue: '#5799df', purple: '#9a78d5', cyan: '#48bfc3',
     black: '#aeb5bf', white: '#ffffff'
-  };
-
-  const FLYERS = {
-    forest: ['🐍', '🦎'],
-    ember: ['🦁', '🔥'],
-    violet: ['🦅', '🪶'],
-    ocean: ['🦡', '🌻']
   };
 
   const $ = s => document.querySelector(s);
@@ -36,14 +31,8 @@
   }
 
   function applyTheme(value) {
-    const theme = HOUSES[value] ? value : 'forest';
+    const theme = HOUSES[value] ? value : 'magic';
     root.dataset.theme = theme;
-
-    const guardian = $('.bg-animal');
-    if (guardian) guardian.textContent = HOUSES[theme].animal;
-
-    const heroAnimal = $('#hero-house-animal');
-    if (heroAnimal) heroAnimal.textContent = HOUSES[theme].animal;
 
     $('meta[name="theme-color"]')?.setAttribute('content', HOUSES[theme].bar);
     setPressed('[data-theme-choice]', 'themeChoice', theme);
@@ -94,7 +83,7 @@
       root.dataset.color = color;
       root.style.setProperty('--accent', hex);
       root.style.setProperty('--on',
-        (rgb[0]*299 + rgb[1]*587 + rgb[2]*114)/1000 > 140 ? '#111' : '#fff');
+          (rgb[0]*299 + rgb[1]*587 + rgb[2]*114)/1000 > 140 ? '#111' : '#fff');
     } else {
       delete root.dataset.color;
       root.style.removeProperty('--accent');
@@ -146,72 +135,6 @@
     });
   }
 
-  function buildScene() {
-    const scene = $('.forest-scene');
-    if (!scene) return;
-
-    scene.querySelector('.hp-layer')?.remove();
-
-    const layer = document.createElement('div');
-    layer.className = 'hp-layer';
-    layer.setAttribute('aria-hidden', 'true');
-
-    const add = (cls, text, vars = {}) => {
-      const el = document.createElement('span');
-      el.className = cls;
-      el.textContent = text;
-      Object.entries(vars).forEach(([key, val]) => el.style.setProperty(key, val));
-      layer.append(el);
-    };
-
-    const theme = root.dataset.theme || 'forest';
-    const rnd = (a,b) => a + Math.random()*(b-a);
-
-    add('hp-guardian', HOUSES[theme].animal);
-
-    FLYERS[theme].forEach((emoji,i) => add('hp-fly', emoji, {
-      '--y':`${rnd(15,70)}%`,
-      '--s':`${rnd(2,3)}rem`,
-      '--d':`${rnd(26,40)}s`,
-      '--delay':`${-rnd(0,30)}s`,
-      '--x':`${20+i*40}%`
-    }));
-
-    for(let i=0;i<2;i++) add('hp-fly hp-broom','🧹',{
-      '--y':`${rnd(18,78)}%`,
-      '--s':'2.3rem',
-      '--d':`${rnd(24,34)}s`,
-      '--delay':`${-rnd(0,28)}s`,
-      '--x':`${rnd(10,80)}%`
-    });
-
-    for(let i=0;i<4;i++) add('hp-fly hp-wand','🪄',{
-      '--y':`${rnd(10,85)}%`,
-      '--s':'1.6rem',
-      '--d':`${rnd(14,24)}s`,
-      '--delay':`${-rnd(0,24)}s`,
-      '--x':`${rnd(10,80)}%`
-    });
-
-    for(let i=0;i<5;i++) add('hp-fly hp-tome',i%2?'📖':'📚',{
-      '--y':`${rnd(12,88)}%`,
-      '--s':'2rem',
-      '--d':`${rnd(30,48)}s`,
-      '--delay':`${-rnd(0,40)}s`,
-      '--o':'.5',
-      '--x':`${rnd(10,80)}%`
-    });
-
-    for(let i=0;i<6;i++) add('hp-candle','🕯️',{
-      '--x':`${8+i*17+rnd(-3,3)}%`,
-      '--y':`${rnd(3,12)}%`,
-      '--rope':`${rnd(30,90)}px`,
-      '--delay':`${-rnd(0,5)}s`
-    });
-
-    scene.append(layer);
-  }
-
   document.addEventListener('DOMContentLoaded', () => {
     // Restore preferences directly; do not simulate clicks, so restoration is reliable.
     applyTheme(store.get(KEY.theme));
@@ -223,7 +146,6 @@
     $$('[data-theme-choice]').forEach(btn => btn.addEventListener('click', () => {
       applyColor('');
       applyTheme(btn.dataset.themeChoice);
-      buildScene();
     }));
 
     $$('[data-font-choice]').forEach(btn => btn.addEventListener('click', () => applyFont(btn.dataset.fontChoice)));
@@ -235,6 +157,5 @@
 
     bindAccessibilityPanel();
     bindProfileMenu();
-    buildScene();
   });
 })();
