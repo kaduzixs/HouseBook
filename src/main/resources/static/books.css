@@ -1,673 +1,319 @@
-<!DOCTYPE html>
-<html lang="pt-BR" data-theme="magic" data-font="normal">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a0f2e">
-<meta name="description" content="The Magic House — uma biblioteca mágica, onde cada livro é uma nova aventura.">
-
-<title>The Magic House | Biblioteca</title>
-
-<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
-<link rel="stylesheet" href="/books.css">
-
-<script src="/scene.js" defer></script>
-<script src="/books.js" defer></script>
-<script src="/book-app.js" defer></script>
-<!-- Avaliações globais e feed da comunidade; carregado após os scripts base. -->
-<script src="/review.js" defer></script>
-</head>
-
-<body>
-
-<a class="skip-link" href="#main-content">Pular para o conteúdo</a>
-
-<!-- AMBIENTAÇÃO -->
-<div class="forest-scene" aria-hidden="true">
-<div class="stars"></div>
-<i class="shoot" style="--x:10%;--y:6%;--delay:2s"></i><i class="shoot" style="--x:55%;--y:3%;--delay:6s"></i>
-<div class="moon"></div>
-<div class="shelf shelf-left"></div>
-<div class="shelf shelf-right"></div>
-<div class="castle"></div>
-<div class="mist"></div>
-</div>
-
-<!-- CABEÇALHO -->
-<header class="topbar">
-
-<a class="brand" href="/books.html" aria-label="The Magic House, início">
-<img class="brand-mark" src="/images/logo-mark.svg" alt="" width="74" height="62">
-<span class="brand-text">
-<span class="brand-the">The</span>
-<span class="brand-name gold-text">Magic House</span>
-</span>
-</a>
-
-<nav class="main-nav" aria-label="Navegação principal">
-<div class="main-nav-inner">
-<button class="nav-link active" data-view="home" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Início</span></button>
-<button class="nav-link" data-view="discover" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/></svg><span>Livraria</span></button>
-<button class="nav-link" id="community-nav-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8Z"/></svg><span>Avaliações</span></button>
-<button class="nav-link" data-view="library" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2Z"/><path d="M9 4.5v8l2-1.6 2 1.6v-8"/></svg><span>Minha Leitura</span></button>
-<button class="nav-link" id="nav-profile-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.6-4 3.6-6 7.5-6s6.9 2 7.5 6"/></svg><span>Perfil</span></button>
-</div>
-</nav>
-
-<div class="topbar-tools">
-
-<form id="global-search-form" class="global-search" role="search">
-<span aria-hidden="true">⌕</span>
-<input id="global-search" type="search" placeholder="Buscar livros, autores..." aria-label="Buscar livros e autores">
-<button type="submit" aria-label="Pesquisar">↵</button>
-</form>
-
-<button id="access-toggle" class="tool-button" type="button" aria-expanded="false" aria-controls="access-panel" title="Acessibilidade" aria-label="Acessibilidade"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
-
-<div class="profile-menu-wrap">
-
-<button id="profile-menu-toggle" class="profile-trigger" type="button" aria-expanded="false" aria-controls="profile-menu" aria-label="Menu da conta">
-<span class="avatar">
-<img id="profile-photo" alt="" hidden>
-<span id="profile-initial">H</span>
-</span>
-
-<span class="profile-trigger-copy">
-<strong id="profile-name">Aventureiro</strong>
-<small>Minha conta</small>
-</span>
-
-<span class="chevron">⌄</span>
-</button>
-
-<div class="profile-menu" id="profile-menu" hidden>
-
-<div class="menu-user">
-<strong id="menu-profile-name">Aventureiro</strong>
-<small id="profile-email">Sua biblioteca</small>
-</div>
-
-<button type="button" id="edit-profile-button">✎ Editar perfil</button>
-<button type="button" id="menu-access-button">◐ Acessibilidade</button>
-<button type="button" id="logout-button" class="logout-option">↗ Sair da conta</button>
-
-</div>
-</div>
-</div>
-</header>
-
-<!-- ACESSIBILIDADE -->
-<aside class="access-panel" id="access-panel" aria-label="Opções de acessibilidade" hidden>
-
-<div class="panel-heading">
-<div>
-<span class="eyebrow">Suas preferências</span>
-<h2>Ajuste sua experiência</h2>
-</div>
-<button class="icon-button" id="close-access" type="button" aria-label="Fechar acessibilidade">×</button>
-</div>
-
-<div class="access-group">
-<span class="control-label">Tamanho do texto</span>
-<div class="segmented" role="group" aria-label="Tamanho do texto">
-<button type="button" data-font-choice="normal" aria-pressed="true">Padrão</button>
-<button type="button" data-font-choice="large" aria-pressed="false">Maior A+</button>
-</div>
-</div>
-
-<div class="access-group">
-<span class="control-label">Aparência</span>
-<button class="contrast-button" id="appearance-toggle" type="button" aria-pressed="false">Ativar modo claro</button>
-</div>
-
-<div class="access-group">
-<span class="control-label">Contraste</span>
-<button class="contrast-button" id="contrast-toggle" type="button" aria-pressed="false">Ativar alto contraste</button>
-</div>
-
-<div class="access-group house-selection-group">
-<span class="control-label">Escolha sua casa</span>
-<p class="house-selection-hint">Selecione seu brasão para vestir a biblioteca com as cores da sua casa.</p>
-<div class="house-choice-grid" role="group" aria-label="Escolher casa de Hogwarts">
-<button class="house-card house-card-default" data-theme-choice="magic" type="button"
-aria-label="Tema dourado padrão, sem casa" aria-pressed="true">
-<strong>Dourado · padrão</strong>
-<small>Noite encantada, sem casa</small>
-</button>
-<button class="house-card house-slytherin" data-theme-choice="forest" type="button"
-aria-label="Sonserina, serpente, verde e prata" aria-pressed="false">
-<img src="/images/emblem-forest.svg" alt="" width="46" height="46">
-<strong>Sonserina</strong>
-<small>Ambição e Estratégia</small>
-</button>
-<button class="house-card house-gryffindor" data-theme-choice="ember" type="button"
-aria-label="Grifinória, leão, vermelho e dourado" aria-pressed="false">
-<img src="/images/emblem-ember.svg" alt="" width="46" height="46">
-<strong>Grifinória</strong>
-<small>Coragem e Bravura</small>
-</button>
-<button class="house-card house-ravenclaw" data-theme-choice="violet" type="button"
-aria-label="Corvinal, águia, azul e bronze" aria-pressed="false">
-<img src="/images/emblem-violet.svg" alt="" width="46" height="46">
-<strong>Corvinal</strong>
-<small>Sabedoria e Criatividade</small>
-</button>
-<button class="house-card house-hufflepuff" data-theme-choice="ocean" type="button"
-aria-label="Lufa-Lufa, texugo, amarelo e preto" aria-pressed="false">
-<img src="/images/emblem-ocean.svg" alt="" width="46" height="46">
-<strong>Lufa-Lufa</strong>
-<small>Lealdade e Dedicação</small>
-</button>
-</div>
-</div>
-
-<div class="access-group color-picker-group">
-<span class="control-label">Cores genéricas</span>
-<div class="generic-color-options" role="group" aria-label="Escolher cor principal">
-<button class="generic-color-swatch" style="--swatch:#ec8fbd" data-color-choice="pink" type="button" aria-label="Rosa" title="Rosa" aria-pressed="false"></button>
-<button class="generic-color-swatch" style="--swatch:#e05252" data-color-choice="red" type="button" aria-label="Vermelho" title="Vermelho" aria-pressed="false"></button>
-<button class="generic-color-swatch" style="--swatch:#ed9848" data-color-choice="orange" type="button" aria-label="Laranja" title="Laranja" aria-pressed="false"></button>
-<button class="generic-color-swatch" style="--swatch:#e6c64e" data-color-choice="yellow" type="button" aria-label="Amarelo" title="Amarelo" aria-pressed="false"></button>
-<button class="generic-color-swatch" style="--swatch:#72ad65" data-color-choice="green" type="button" aria-label="Verde" title="Verde" aria-pressed="false"></button>
-<button class="generic-color-swatch" style="--swatch:#5799df" data-color-choice="blue" type="button" aria-label="Azul" title="Azul" aria-pressed="false"></button>
-<button class="generic-color-swatch" style="--swatch:#9a78d5" data-color-choice="purple" type="button" aria-label="Roxo" title="Roxo" aria-pressed="false"></button>
-<button class="generic-color-swatch" style="--swatch:#48bfc3" data-color-choice="cyan" type="button" aria-label="Ciano" title="Ciano" aria-pressed="false"></button>
-<button class="generic-color-swatch" style="--swatch:#aeb5bf" data-color-choice="black" type="button" aria-label="Preto" title="Preto" aria-pressed="false"></button>
-<button class="generic-color-swatch" style="--swatch:#ffffff" data-color-choice="white" type="button" aria-label="Branco" title="Branco" aria-pressed="false"></button>
-</div>
-<button id="reset-generic-color" class="reset-color-button" type="button">Usar cor do tema</button>
-</div>
-</aside>
-
-<!-- CONTEÚDO PRINCIPAL -->
-<main id="main-content" class="container">
-
-<!-- INÍCIO -->
-<section class="content-section" id="home-view" aria-label="Início">
-
-<div class="hero-section">
-
-<div class="hero-art hero-art-left" aria-hidden="true">
-<img class="hero-owl" src="/images/owl.svg" alt="">
-</div>
-
-<div class="hero-copy">
-<h1>
-<span class="hero-kicker">Bem-vindo à</span>
-<span class="hero-title gold-text">The Magic House</span>
-</h1>
-
-<div class="orn-line" aria-hidden="true">✦</div>
-
-<p class="hero-sub">Uma biblioteca mágica, onde cada livro é uma nova aventura.</p>
-
-<button class="explore-button" data-view="discover" type="button">
-<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/></svg>
-                                                                                                                                                                                                                                                                                                   Explorar Livros <span aria-hidden="true">→</span>
-</button>
-</div>
-
-<div class="hero-art hero-art-right" aria-hidden="true">
-<img class="hero-wand" src="/images/wand.svg" alt="">
-<img class="hero-hat" src="/images/hat.svg" alt="">
-</div>
-
-</div>
-
-<!-- AS QUATRO CASAS -->
-<div class="house-banners" role="group" aria-label="Escolha sua casa">
-<button class="house-banner house-banner-ember" data-theme-choice="ember" type="button" aria-pressed="false"
-aria-label="Grifinória: Coragem e Bravura. Vestir a biblioteca com as cores desta casa.">
-<img src="/images/banner-ember.svg" alt="" width="280" height="360">
-<span class="house-banner-text"><strong>Grifinória</strong><small>Coragem e Bravura</small></span>
-</button>
-<button class="house-banner house-banner-ocean" data-theme-choice="ocean" type="button" aria-pressed="false"
-aria-label="Lufa-Lufa: Lealdade e Dedicação. Vestir a biblioteca com as cores desta casa.">
-<img src="/images/banner-ocean.svg" alt="" width="280" height="360">
-<span class="house-banner-text"><strong>Lufa-Lufa</strong><small>Lealdade e Dedicação</small></span>
-</button>
-<button class="house-banner house-banner-violet" data-theme-choice="violet" type="button" aria-pressed="false"
-aria-label="Corvinal: Sabedoria e Criatividade. Vestir a biblioteca com as cores desta casa.">
-<img src="/images/banner-violet.svg" alt="" width="280" height="360">
-<span class="house-banner-text"><strong>Corvinal</strong><small>Sabedoria e Criatividade</small></span>
-</button>
-<button class="house-banner house-banner-forest" data-theme-choice="forest" type="button" aria-pressed="false"
-aria-label="Sonserina: Ambição e Estratégia. Vestir a biblioteca com as cores desta casa.">
-<img src="/images/banner-forest.svg" alt="" width="280" height="360">
-<span class="house-banner-text"><strong>Sonserina</strong><small>Ambição e Estratégia</small></span>
-</button>
-</div>
-
-<div class="home-grid">
-
-<section class="panel" aria-labelledby="home-books-title">
-<div class="panel-head">
-<h2 id="home-books-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/></svg> Livros Disponíveis</h2>
-<button class="ghost-button" data-view="discover" type="button">Ver todos os livros <span aria-hidden="true">→</span></button>
-</div>
-
-<div id="home-books-grid" class="book-grid compact"></div>
-<p id="home-books-empty" class="section-description" hidden>Não foi possível carregar os livros agora. Tente a Livraria em instantes.</p>
-</section>
-
-<aside class="parchment" aria-labelledby="home-reviews-title">
-<h2 id="home-reviews-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8Z"/></svg> Avaliações da Comunidade</h2>
-<div id="home-reviews" aria-live="polite"><p class="review-empty">Carregando avaliações…</p></div>
-<button class="parch-button" id="home-reviews-open" type="button">Ver todas as avaliações</button>
-</aside>
-
-</div>
-</section>
-
-<!-- MINHA LEITURA -->
-<section class="content-section" id="library-view" hidden>
-
-<div class="section-heading">
-<div>
-<p class="eyebrow">SEU ACERVO</p>
-<h2 class="gold-text">Minha Leitura</h2>
-<p class="section-description">Seus livros reunidos em um só lugar.</p>
-</div>
-
-<div class="section-actions">
-<button class="ghost-button" data-view="history" type="button">Histórico de leitura</button>
-<button class="primary-button" id="discover-button" type="button"><span>＋</span> Encontrar livros</button>
-</div>
-</div>
-
-<section class="stats-grid" aria-label="Resumo da biblioteca">
-<article class="stat-card">
-<span class="stat-icon">▤</span>
-<div><span class="stat-label">Na biblioteca</span><strong id="total-books">—</strong><small>obras guardadas</small></div>
-</article>
-<article class="stat-card">
-<span class="stat-icon">◷</span>
-<div><span class="stat-label">Em andamento</span><strong id="reading-books">—</strong><small>jornadas abertas</small></div>
-</article>
-<article class="stat-card">
-<span class="stat-icon">✧</span>
-<div><span class="stat-label">Concluídos</span><strong id="finished-books">—</strong><small>histórias vividas</small></div>
-</article>
-</section>
-
-<div class="toolbar">
-<div class="filter-tabs" role="group" aria-label="Filtrar livros">
-<button class="filter-button active" data-filter="all" type="button">Todos</button>
-<button class="filter-button" data-filter="WANT_TO_READ" type="button">Não iniciados</button>
-<button class="filter-button" data-filter="READING" type="button">Em andamento</button>
-<button class="filter-button" data-filter="COMPLETED" type="button">Concluídos</button>
-</div>
-
-<label class="small-search">
-<span aria-hidden="true">⌕</span>
-<input id="library-search" type="search" placeholder="Filtrar minha estante..." aria-label="Filtrar minha estante">
-</label>
-</div>
-
-<div id="library-grid" class="book-grid"></div>
-
-<div id="library-empty" class="empty-state" hidden>
-<span>✧</span>
-<h3>Sua estante está esperando histórias.</h3>
-<p>Pesquise um livro e adicione a primeira obra à sua biblioteca.</p>
-<button class="primary-button" data-open-discover type="button">Descobrir livros</button>
-</div>
-
-</section>
-
-<!-- LIVRARIA -->
-<section class="content-section" id="discover-view" hidden>
-
-<div class="section-heading">
-<div>
-<p class="eyebrow">EXPLORE NOVOS UNIVERSOS</p>
-<h2 class="gold-text">Livraria</h2>
-<p class="section-description">Uma seleção de livros para explorar e adicionar à sua biblioteca.</p>
-</div>
-</div>
-
-<form id="book-search-form" class="search-form">
-
-<div class="search-main">
-<span aria-hidden="true">⌕</span>
-<input id="book-search" type="search" placeholder="Pesquise por título, autor ou assunto..." aria-label="Pesquisar livros" required>
-<button type="submit">Pesquisar <span aria-hidden="true">→</span></button>
-</div>
-
-<div class="search-filters">
-
-<label class="filter-control">
-<span class="control-label">Idioma</span>
-<select id="book-language" aria-label="Idioma">
-<option value="">Todos os idiomas</option>
-<option value="pt">Português</option>
-<option value="en">Inglês</option>
-<option value="es">Espanhol</option>
-<option value="fr">Francês</option>
-<option value="de">Alemão</option>
-<option value="it">Italiano</option>
-</select>
-</label>
-
-<label class="filter-control">
-<span class="control-label">Gênero ou assunto</span>
-<input id="book-topic" list="book-topics" aria-label="Gênero ou assunto" placeholder="Ex.: romance">
-<datalist id="book-topics">
-<option value="fiction"><option value="romance"><option value="adventure"><option value="science fiction">
-<option value="fantasy"><option value="history"><option value="poetry"><option value="mystery">
-<option value="children"><option value="philosophy"><option value="religion"><option value="drama">
-<option value="travel"><option value="science"><option value="biography">
-</datalist>
-</label>
-
-<label class="filter-control">
-<span class="control-label">Formato</span>
-<select id="book-format" aria-label="Formato">
-<option value="">Todos os formatos</option>
-<option value="text/plain">Texto integral TXT</option>
-<option value="text/html">HTML</option>
-<option value="application/epub+zip">EPUB</option>
-<option value="application/pdf">PDF</option>
-</select>
-</label>
-
-</div>
-</form>
-
-<div class="section-heading discover-heading">
-<div>
-<p class="eyebrow" id="discover-eyebrow">SELEÇÃO THE MAGIC HOUSE</p>
-<h2 id="discover-title">Novas descobertas</h2>
-</div>
-</div>
-
-<div id="discover-grid" class="book-grid"></div>
-
-<div id="discover-empty" class="empty-state" hidden>
-<span>⌕</span>
-<h3>Nenhum livro encontrado.</h3>
-<p>Tente pesquisar por outro título ou autor.</p>
-<button class="primary-button" id="retry-discover" type="button">Carregar novamente</button>
-</div>
-
-</section>
-
-<!-- HISTÓRICO -->
-<section class="content-section" id="history-view" hidden>
-
-<div class="section-heading">
-<div>
-<p class="eyebrow">SUAS JORNADAS</p>
-<h2 class="gold-text">Histórico de leitura</h2>
-<p class="section-description">Livros que você marcou como concluídos.</p>
-</div>
-<button class="ghost-button" data-view="library" type="button"><span aria-hidden="true">←</span> Minha Leitura</button>
-</div>
-
-<div id="history-grid" class="book-grid"></div>
-
-<div id="history-empty" class="empty-state" hidden>
-<span>◷</span>
-<h3>Seu histórico está vazio.</h3>
-<p>Quando terminar um livro, marque-o como lido na sua biblioteca.</p>
-</div>
-
-</section>
-
-<p id="page-feedback" class="page-feedback" role="status" aria-live="polite"></p>
-
-</main>
-
-<!-- RODAPÉ -->
-<footer class="footer">
-<span>THE MAGIC HOUSE</span>
-<i>✦</i>
-<span>CADA LIVRO, UMA NOVA AVENTURA</span>
-</footer>
-
-<!-- EDIÇÃO DE PERFIL -->
-<dialog id="profile-dialog" class="site-dialog">
-
-<form id="profile-form" enctype="multipart/form-data">
-
-<button
- class="dialog-close"
-type="button"
-data-close-dialog="profile-dialog"
-aria-label="Fechar"
->×</button>
-
-<p class="eyebrow">SUA IDENTIDADE</p>
-<h2>Editar perfil</h2>
-
-<p class="dialog-intro">
-                       Atualize seu nome e seu retrato na biblioteca.
-</p>
-
-<label class="profile-photo-editor" for="profile-photo-input">
-
-<span class="avatar avatar-large">
-<img id="profile-preview" alt="Prévia da foto" hidden>
-<span id="profile-preview-initial">H</span>
-</span>
-
-<span>
- Alterar foto
-<small>JPG, PNG ou WEBP · até 2 MB</small>
-</span>
-
-</label>
-
-<input
- id="profile-photo-input"
-class="visually-hidden"
-type="file"
-name="foto"
-accept="image/jpeg,image/png,image/webp"
->
-
-<label for="edit-name">Nome de exibição</label>
-
-<input
- id="edit-name"
-name="name"
-maxlength="100"
-required
->
-
-<p
- id="profile-feedback"
-class="form-feedback"
-role="status"
-></p>
-
-<button class="primary-button full-button" type="submit">
-                                                        Salvar alterações
-</button>
-
-</form>
-
-</dialog>
-
-<!-- LEITOR DIGITAL -->
-<dialog
- id="reader-dialog"
-class="reader-dialog"
-aria-labelledby="reader-book-title"
->
-
-<div class="reader-toolbar">
-
-<button id="reader-back" type="button" class="reader-tool">
-                                                          ← Biblioteca
-</button>
-
-<div class="reader-heading">
-<span id="reader-book-title">The Magic House · Leitor</span>
-<small id="reader-book-author"></small>
-</div>
-
-<button
- id="reader-close"
-type="button"
-class="reader-tool"
-aria-label="Fechar leitor"
->×</button>
-
-</div>
-
-<div
- class="reader-progress"
-role="progressbar"
-aria-label="Progresso da leitura"
-aria-valuemin="0"
-aria-valuemax="100"
-aria-valuenow="0"
->
-<span id="reader-progress-bar"></span>
-</div>
-
-<div class="reader-layout">
-
-<aside class="reader-sidebar">
-
-<img
- id="reader-cover"
-class="reader-cover"
-alt=""
-hidden
->
-
-<h2>Conteúdo</h2>
-
-<ol id="reader-chapter-list"></ol>
-
-</aside>
-
-<article class="reader-page" id="reader-page">
-
-<div class="reader-column">
-
-<p class="eyebrow" id="reader-chapter-label">
-                                            LEITURA
-</p>
-
-<h1 id="reader-chapter-title">Seu livro</h1>
-
-<div class="reader-controls">
-
-<button
- id="reader-smaller"
-type="button"
-aria-label="Diminuir fonte"
->A−</button>
-
-<button
- id="reader-larger"
-type="button"
-aria-label="Aumentar fonte"
->A+</button>
-
-<select id="reader-theme" aria-label="Tema do leitor">
-<option value="paper">Papel</option>
-<option value="sepia">Sépia</option>
-<option value="night">Noturno</option>
-</select>
-
-</div>
-
-<div
- id="reader-loading"
-class="reader-loading"
-role="status"
-hidden
->
-<span class="spinner" aria-hidden="true"></span>
-<p id="reader-loading-text">Preparando seu livro...</p>
-</div>
-
-<div id="reader-content" class="reader-content"></div>
-
-<div id="reader-empty" class="reader-empty" hidden>
-
-<h2 id="reader-empty-title">
-                           Adicione o conteúdo desta obra
-</h2>
-
-<p id="reader-empty-text">
-                         O Project Gutenberg não fornece o texto integral de
-                         todos os títulos. Importe um arquivo TXT de uma obra
-                         que você tenha direito de utilizar.
-</p>
-
-<button
- id="reader-retry"
-class="primary-button"
-type="button"
-hidden
->
-Tentar novamente
-</button>
-
-<form id="reader-upload-form">
-
-<input
- id="reader-file"
-type="file"
-accept=".txt,text/plain"
-required
->
-
-<button class="primary-button" type="submit">
-                                            Importar texto
-</button>
-
-</form>
-</div>
-
-<div class="reader-pagination">
-
-<button
- id="reader-previous"
-class="reader-tool"
-type="button"
->
-← Anterior
-</button>
-
-<span id="reader-position">Capítulo 0</span>
-
-<button
- id="reader-next"
-class="reader-tool"
-type="button"
->
-Próximo →
-</button>
-
-</div>
-
-</div>
-
-</article>
-
-</div>
-
-</dialog>
-
-<!-- DETALHES DO LIVRO -->
-<dialog id="book-dialog" class="site-dialog book-dialog">
-
-<button
- class="dialog-close"
-id="dialog-close"
-type="button"
-aria-label="Fechar"
->×</button>
-
-<div id="dialog-content"></div>
-
-</dialog>
-
-</body>
-</html>
+@import url('/auth.css');
+
+/* =====================================================================
+   The Magic House — aplicação (início, livraria, minha leitura, leitor)
+   ===================================================================== */
+
+:root { --page-width: 1500px; }
+
+.container { width: min(var(--page-width), calc(100% - 48px)); margin: 0 auto; padding: 28px 0 56px; flex: 1; }
+
+/* ---------------------------------------------------------------- cabeçalho */
+.topbar { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; padding-block: 12px; }
+.topbar .brand-mark { width: 74px; height: 62px; }
+.topbar .brand-name { font-size: 2.15rem; }
+
+/* barra de navegação com pontas em seta, moldura dourada */
+.main-nav {
+    justify-self: center; padding: 2px; max-width: 100%;
+    background: linear-gradient(180deg, #f6dc8c, #a47a2c 55%, #e2b857);
+    clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%, 0 50%);
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .5));
+}
+.main-nav-inner {
+    display: flex; align-items: center; gap: 4px; padding: 6px 30px;
+    background: linear-gradient(180deg, #121a4d, #070b2a);
+    clip-path: polygon(19px 0, calc(100% - 19px) 0, 100% 50%, calc(100% - 19px) 100%, 19px 100%, 0 50%);
+}
+[data-mode=light] .main-nav-inner { background: linear-gradient(180deg, #fbf1d3, #ecdcab); }
+
+.nav-link {
+    position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px; border-radius: 12px;
+    background: transparent; border: 1px solid transparent; color: var(--ink);
+    font-family: var(--disp); font-size: .92rem; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+    transition: background .2s, border-color .2s, color .2s, box-shadow .2s;
+}
+.nav-link svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.nav-link:hover { color: var(--gold-hi); background: rgba(226, 184, 87, .1); }
+.nav-link.active {
+    color: var(--gold-hi); border-color: rgba(226, 184, 87, .55);
+    background: radial-gradient(ellipse at 50% 100%, rgba(226, 184, 87, .28), rgba(226, 184, 87, .06) 70%);
+    box-shadow: inset 0 0 14px rgba(226, 184, 87, .22), 0 0 16px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.topbar-tools { display: flex; align-items: center; gap: 12px; justify-self: end; }
+.global-search { display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 6px 0 14px; border-radius: 999px; background: rgba(6, 9, 28, .6); border: 1px solid var(--line); }
+.global-search:focus-within { border-color: var(--gold-hi); box-shadow: 0 0 14px rgba(226, 184, 87, .3); }
+.global-search input { border: 0 !important; background: transparent !important; box-shadow: none !important; width: 150px; padding: 0 !important; }
+.global-search button { width: 30px; height: 30px; border-radius: 50%; background: transparent; border: 0; color: var(--gold); }
+[data-mode=light] .global-search { background: rgba(255, 248, 226, .85); }
+
+.profile-menu-wrap { position: relative; }
+.profile-trigger { display: flex; align-items: center; gap: 10px; background: transparent; border: 0; padding: 0; }
+.profile-trigger-copy { display: none; text-align: left; line-height: 1.15; }
+.profile-trigger-copy strong { display: block; font-family: var(--disp); font-size: .85rem; color: var(--gold-hi); }
+.profile-trigger-copy small { color: var(--muted); font-style: italic; }
+.chevron { display: none; color: var(--gold); }
+
+.avatar {
+    position: relative; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #2a3170, #0a0e2e); color: var(--gold-hi); font-family: var(--disp); font-weight: 700; font-size: 1.4rem;
+    border: 3px solid var(--gold); box-shadow: 0 0 0 3px #0a0e2e, 0 0 0 5px rgba(226, 184, 87, .6), 0 0 26px rgba(226, 184, 87, .35);
+}
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.avatar-large { width: 88px; height: 88px; font-size: 2rem; }
+
+.profile-menu {
+    position: absolute; right: 0; top: calc(100% + 14px); z-index: 50; min-width: 240px; padding: 10px; border-radius: 14px;
+    background: linear-gradient(160deg, #141b50, #070a2a); border: 1px solid var(--line-strong); box-shadow: var(--shadow);
+}
+[data-mode=light] .profile-menu { background: linear-gradient(160deg, #fbf1d3, #efdfb0); }
+.profile-menu button { display: block; width: 100%; padding: .65rem .8rem; text-align: left; background: transparent; border: 0; border-radius: 8px; color: var(--ink); font-family: var(--disp); font-size: .85rem; }
+.profile-menu button:hover { background: rgba(226, 184, 87, .14); color: var(--gold-hi); }
+.menu-user { padding: .5rem .8rem .8rem; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.menu-user strong { display: block; font-family: var(--disp); color: var(--gold-hi); }
+.menu-user small { color: var(--muted); font-style: italic; }
+.profile-menu .logout-option { color: #ffb4b4; }
+
+/* ---------------------------------------------------------------- início: hero */
+.hero-section { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.9fr) minmax(0, .9fr); align-items: center; gap: 12px; padding: 70px 0 10px; min-height: 380px; }
+.hero-copy { text-align: center; position: relative; z-index: 2; }
+.hero-kicker { display: block; font-family: var(--serif); font-style: italic; font-size: clamp(1.5rem, 2.6vw, 2.2rem); color: #f1e3b8; }
+.hero-title {
+    display: block; font-family: var(--deco); font-weight: 900; line-height: 1.04; letter-spacing: .01em;
+    font-size: clamp(2.4rem, 4.6vw, 4.6rem); margin: .05em 0 .12em; white-space: nowrap;
+}
+.hero-sub { font-style: italic; font-size: clamp(1.1rem, 1.8vw, 1.45rem); color: #e9ddbd; max-width: 30ch; margin: 0 auto .6rem; }
+[data-mode=light] .hero-sub, [data-mode=light] .hero-kicker { color: var(--ink); }
+.hero-copy .orn-line { margin: .5rem 0 1.2rem; }
+.explore-button {
+    display: inline-flex; align-items: center; gap: .7rem; padding: .85rem 1.7rem; border-radius: 14px;
+    font-family: var(--disp); font-weight: 600; font-size: 1rem; letter-spacing: .02em; color: var(--gold-hi); text-decoration: none;
+    background: linear-gradient(180deg, rgba(40, 30, 14, .9), rgba(12, 10, 24, .95));
+    border: 1px solid var(--gold); box-shadow: 0 0 0 3px rgba(226, 184, 87, .1), 0 0 26px rgba(226, 184, 87, .3), inset 0 0 18px rgba(226, 184, 87, .14);
+    transition: transform .2s, box-shadow .2s;
+}
+.explore-button:hover { transform: translateY(-3px); box-shadow: 0 0 0 3px rgba(226, 184, 87, .18), 0 0 40px rgba(226, 184, 87, .5), inset 0 0 22px rgba(226, 184, 87, .22); }
+[data-mode=light] .explore-button { background: linear-gradient(180deg, #fbf1d3, #ecdcab); color: var(--gold-lo); }
+
+.hero-art { position: relative; display: grid; place-items: center; pointer-events: none; }
+.hero-owl { width: min(100%, 380px); transform: rotate(-8deg); animation: soar 7s ease-in-out infinite; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .5)); }
+.hero-hat { width: min(78%, 280px); position: relative; z-index: 1; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .55)); }
+.hero-wand { position: absolute; left: -6%; top: 26%; width: 78%; z-index: 2; transform: rotate(-12deg); animation: wandfloat 6s ease-in-out infinite alternate; filter: drop-shadow(0 0 14px rgba(255, 233, 160, .7)); }
+.hero-art-right::after { content: ""; position: absolute; width: 220px; height: 220px; right: 10%; bottom: 20%; background: radial-gradient(circle, rgba(255, 224, 140, .25), transparent 65%); animation: twinkle 3s ease-in-out infinite alternate; }
+@keyframes soar { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-14px); } }
+
+/* ---------------------------------------------------------------- brasões das casas */
+.house-banners { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 2.4vw, 40px); max-width: 1220px; margin: 6px auto 30px; }
+.house-banner {
+    position: relative; display: block; padding: 0; background: transparent; border: 0; text-align: center;
+    transform-origin: top center; animation: sway 8s ease-in-out infinite;
+    transition: transform .25s, filter .25s;
+    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55));
+}
+.house-banner:nth-child(2) { animation-delay: -2s; } .house-banner:nth-child(3) { animation-delay: -4s; } .house-banner:nth-child(4) { animation-delay: -6s; }
+.house-banner img { display: block; width: 100%; max-width: 300px; margin: 0 auto; }
+.house-banner:hover { animation-play-state: paused; transform: translateY(-8px) scale(1.03); filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .6)) drop-shadow(0 0 22px rgba(255, 220, 130, .5)); }
+.house-banner[aria-pressed=true] { filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)) drop-shadow(0 0 26px var(--gold)); }
+.house-banner[aria-pressed=true]::after {
+    content: "✦ sua casa"; position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); white-space: nowrap;
+    font-family: var(--disp); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-hi);
+    text-shadow: 0 0 12px var(--gold);
+}
+.house-banner-text { position: absolute; left: 19%; right: 19%; bottom: 17%; display: grid; gap: 2px; }
+.house-banner-text strong { font-family: var(--disp); font-weight: 700; font-size: clamp(.85rem, 1.5vw, 1.25rem); color: #fff6dd; text-shadow: 0 2px 8px rgba(0, 0, 0, .8); letter-spacing: .02em; }
+.house-banner-text small { font-style: italic; font-size: clamp(.7rem, 1.1vw, .98rem); color: #f1e2bd; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); line-height: 1.2; }
+.house-banner-ocean .house-banner-text strong, .house-banner-ocean .house-banner-text small { color: #1d1608; text-shadow: 0 1px 0 rgba(255, 238, 180, .5); }
+
+/* ---------------------------------------------------------------- painéis e grades */
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 24px; align-items: start; }
+
+.panel {
+    position: relative; padding: 20px 22px 24px; border-radius: 18px;
+    background: linear-gradient(180deg, rgba(14, 20, 58, .9), rgba(6, 9, 30, .93));
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow), inset 0 0 0 5px rgba(226, 184, 87, .045);
+    backdrop-filter: blur(8px);
+}
+[data-mode=light] .panel { background: linear-gradient(180deg, rgba(251, 241, 211, .96), rgba(239, 223, 176, .96)); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.panel-head h2 { display: flex; align-items: center; gap: 12px; font-size: 1.55rem; color: var(--gold-hi); }
+.panel-head h2 svg { width: 30px; height: 30px; fill: none; stroke: var(--gold); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 22px 18px; }
+.book-grid.compact { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+
+.book-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; transition: transform .25s; }
+.book-card:hover { transform: translateY(-6px); }
+.book-cover {
+    display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px 8px 8px 4px;
+    background: #0a0e2e; border: 1px solid rgba(226, 184, 87, .55);
+    box-shadow: 0 14px 26px rgba(0, 0, 0, .55), inset 6px 0 8px -4px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .6);
+    transition: box-shadow .25s;
+}
+.book-card:hover .book-cover { box-shadow: 0 20px 34px rgba(0, 0, 0, .6), 0 0 26px rgba(226, 184, 87, .38), inset 6px 0 8px -4px rgba(0, 0, 0, .5); }
+.book-card-body { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.book-card h3 { font-size: .9rem; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.book-card p { margin: 0; color: var(--muted); font-style: italic; font-size: .92rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.book-card .primary-button { margin-top: auto; padding: .5rem .6rem; font-size: .66rem; }
+
+/* pergaminho das avaliações */
+.parchment {
+    position: relative; padding: 24px 24px 20px; color: var(--parch-ink); border-radius: 6px 22px 8px 18px / 18px 8px 22px 6px;
+    background:
+            radial-gradient(ellipse at 18% 12%, rgba(255, 247, 214, .85), transparent 55%),
+            radial-gradient(ellipse at 90% 95%, rgba(150, 100, 30, .32), transparent 60%),
+            repeating-linear-gradient(8deg, rgba(120, 80, 20, .04) 0 2px, transparent 2px 7px),
+            linear-gradient(160deg, #efdcae, #d9bd7f 60%, #c6a35f);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, .6), inset 0 0 40px rgba(120, 76, 14, .35), inset 0 0 0 3px rgba(120, 76, 14, .2);
+}
+.parchment::before { content: ""; position: absolute; inset: 9px; border: 1px solid rgba(110, 70, 14, .45); border-radius: 4px 16px 6px 14px / 14px 6px 16px 4px; pointer-events: none; }
+.parchment h2 { display: flex; align-items: center; gap: 10px; font-size: 1.18rem; color: #3b2408; margin-bottom: 14px; }
+.parchment h2 svg { width: 24px; height: 24px; flex: none; fill: #3b2408; }
+.parchment .review-item { display: grid; grid-template-columns: 54px 1fr; gap: 12px; padding: 14px 4px; border-top: 1px solid rgba(110, 70, 14, .3); }
+.parchment .review-item:first-of-type { border-top: 0; }
+.review-avatar { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-family: var(--disp); font-weight: 700; font-size: 1.3rem; color: #f6dfa0; background: radial-gradient(circle at 40% 30%, #4a3a22, #1c1408); border: 2px solid #5b3c0e; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
+.review-who { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+.review-who strong { font-family: var(--disp); color: #2d1b05; font-size: .98rem; }
+.review-stars { color: #b87a10; letter-spacing: .08em; text-shadow: 0 1px 0 rgba(255, 240, 190, .6); }
+.review-book { font-size: .88rem; font-style: italic; color: #6a4a18; }
+.review-quote { margin: 4px 0 6px; font-style: italic; font-size: 1.04rem; line-height: 1.35; color: #3b2810; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.review-date { font-size: .82rem; color: #7a5a24; }
+.review-empty { font-style: italic; color: #6a4a18; margin: 8px 0 12px; }
+.parchment .parch-button {
+    display: block; width: 100%; margin-top: 8px; padding: .6rem; border-radius: 10px; font-family: var(--disp); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+    color: #3b2408; background: linear-gradient(180deg, rgba(255, 244, 205, .75), rgba(214, 178, 100, .75)); border: 1px solid #8a5f1a;
+}
+.parchment .parch-button:hover { filter: brightness(1.08); }
+
+/* ---------------------------------------------------------------- demais telas */
+.content-section { margin-bottom: 34px; }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 20px; flex-wrap: wrap; }
+.section-heading h2 { font-family: var(--deco); font-weight: 700; font-size: clamp(1.8rem, 3.4vw, 2.7rem); }
+.section-description { margin: .2rem 0 0; color: var(--muted); font-style: italic; }
+.section-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 26px; }
+.stat-card { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); box-shadow: inset 0 0 0 4px rgba(226, 184, 87, .04); }
+.stat-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold-hi); font-size: 1.4rem; background: rgba(226, 184, 87, .1); }
+.stat-label { display: block; font-family: var(--disp); font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.stat-card strong { display: block; font-family: var(--deco); font-size: 2rem; line-height: 1.1; color: var(--ink); }
+.stat-card small { color: var(--muted); font-style: italic; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+.filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-button { padding: .5rem 1.1rem; border-radius: 999px; background: rgba(6, 9, 28, .6); border: 1px solid var(--line); color: var(--ink); font-family: var(--disp); font-size: .78rem; }
+.filter-button:hover { border-color: var(--gold-hi); }
+.filter-button.active { background: linear-gradient(180deg, rgba(226, 184, 87, .35), rgba(226, 184, 87, .12)); border-color: var(--gold-hi); color: var(--gold-hi); }
+[data-mode=light] .filter-button { background: rgba(255, 248, 226, .8); }
+.small-search { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 14px; width: min(300px, 100%); border-radius: 999px; background: var(--field); border: 1px solid var(--line); text-transform: none; letter-spacing: 0; font-family: var(--serif); color: var(--gold); }
+.small-search input { border: 0 !important; background: transparent !important; box-shadow: none !important; padding-left: 0 !important; }
+
+.search-form { padding: 20px; margin-bottom: 26px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line-strong); box-shadow: inset 0 0 0 5px rgba(226, 184, 87, .04); }
+.search-main { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 18px; border-radius: 14px; background: var(--field); border: 1px solid var(--line-strong); color: var(--gold); }
+.search-main:focus-within { border-color: var(--gold-hi); box-shadow: 0 0 20px rgba(226, 184, 87, .25); }
+.search-main input { border: 0 !important; background: transparent !important; box-shadow: none !important; padding-left: 0 !important; font-size: 1.1rem; }
+.search-main button { flex: none; padding: .7rem 1.3rem; border-radius: 10px; border: 1px solid var(--gold-hi); font-family: var(--disp); font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--on); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent) 50%, color-mix(in srgb, var(--accent) 58%, #000)); }
+.search-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 6px; }
+.filter-control { margin: 0; }
+.filter-control span { display: block; margin-bottom: .35rem; margin-top: .6rem; }
+
+.empty-state { text-align: center; padding: 44px 20px; border: 1px dashed var(--line-strong); border-radius: 18px; background: rgba(6, 9, 28, .5); }
+.empty-state > span { display: block; font-size: 2.2rem; color: var(--gold); }
+.empty-state h3 { color: var(--gold-hi); margin: .4rem 0; }
+.empty-state p { color: var(--muted); font-style: italic; }
+
+.page-feedback { position: fixed; left: 50%; bottom: 22px; z-index: 70; transform: translateX(-50%); max-width: min(92vw, 560px); margin: 0; padding: .7rem 1.3rem; border-radius: 12px; background: #0b1030; border: 1px solid var(--gold); color: var(--gold-hi); box-shadow: var(--shadow); text-align: center; }
+.page-feedback:empty { display: none; }
+.page-feedback.is-error { border-color: #ff9b9b; color: #ffc4c4; }
+
+/* ---------------------------------------------------------------- diálogos */
+dialog { color: var(--ink); }
+dialog::backdrop { background: radial-gradient(ellipse at center, rgba(14, 20, 60, .72), rgba(0, 0, 8, .9)); backdrop-filter: blur(6px); }
+.site-dialog {
+    width: min(520px, 94vw); padding: 28px; border-radius: 20px; border: 1px solid var(--line-strong);
+    background: linear-gradient(160deg, #141b50, #070a2a); box-shadow: var(--shadow), inset 0 0 0 5px rgba(226, 184, 87, .06);
+}
+[data-mode=light] .site-dialog { background: linear-gradient(160deg, #fbf1d3, #efdfb0); }
+.site-dialog h2 { font-family: var(--deco); font-size: 1.7rem; color: var(--gold-hi); }
+.dialog-intro { color: var(--muted); font-style: italic; }
+.dialog-close { position: absolute; right: 14px; top: 14px; width: 36px; height: 36px; border-radius: 50%; background: transparent; border: 1px solid var(--line-strong); color: var(--gold-hi); font-size: 1.2rem; }
+.profile-photo-editor { display: flex; align-items: center; gap: 16px; margin: 16px 0 6px; padding: 12px; border: 1px dashed var(--line-strong); border-radius: 14px; cursor: pointer; text-transform: none; letter-spacing: 0; font-family: var(--serif); color: var(--ink); font-size: 1.05rem; }
+.profile-photo-editor small { display: block; color: var(--muted); font-style: italic; }
+.profile-photo-editor .avatar { box-shadow: 0 0 0 3px #0a0e2e, 0 0 0 5px rgba(226, 184, 87, .6); }
+.full-button { width: 100%; margin-top: 16px; }
+
+/* ---------------------------------------------------------------- leitor */
+.reader-dialog { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; padding: 0; border: 0; background: linear-gradient(180deg, #0a0f2e, #060919); overflow: hidden; }
+.reader-dialog[open] { display: flex; flex-direction: column; }
+.reader-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 22px; background: rgba(6, 9, 28, .95); border-bottom: 1px solid var(--line-strong); }
+.reader-tool { padding: .5rem 1rem; border-radius: 10px; background: rgba(226, 184, 87, .08); border: 1px solid var(--line-strong); color: var(--gold-hi); font-family: var(--disp); font-size: .8rem; }
+.reader-tool:hover:not(:disabled) { background: rgba(226, 184, 87, .2); }
+.reader-tool:disabled { opacity: .4; cursor: default; }
+.reader-heading { text-align: center; min-width: 0; }
+.reader-heading span { display: block; font-family: var(--deco); color: var(--gold-hi); font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader-heading small { color: var(--muted); font-style: italic; }
+.reader-progress { height: 4px; background: rgba(226, 184, 87, .15); }
+.reader-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); box-shadow: 0 0 12px var(--gold); transition: width .4s; }
+.reader-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+.reader-sidebar { overflow: auto; padding: 22px 18px; border-right: 1px solid var(--line); background: rgba(6, 9, 28, .6); }
+.reader-sidebar h2 { font-size: 1rem; color: var(--gold); letter-spacing: .2em; text-transform: uppercase; margin: 14px 0 10px; }
+.reader-cover { display: block; width: 100%; max-width: 160px; margin: 0 auto; border-radius: 4px 8px 8px 4px; border: 1px solid var(--gold); box-shadow: 0 12px 24px rgba(0, 0, 0, .6); }
+#reader-chapter-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+#reader-chapter-list button { width: 100%; text-align: left; padding: .5rem .7rem; border-radius: 8px; background: transparent; border: 0; color: var(--ink); font-size: .98rem; }
+#reader-chapter-list button:hover { background: rgba(226, 184, 87, .14); color: var(--gold-hi); }
+
+.reader-page { overflow: auto; padding: clamp(20px, 4vw, 56px); background: #efe0b8; color: #2b1d0a; transition: background .3s, color .3s; }
+.reader-page[data-theme=sepia] { background: #d9c08e; color: #33210a; }
+.reader-page[data-theme=night] { background: #0b0e24; color: #e6dcc0; }
+.reader-column { max-width: 740px; margin: 0 auto; }
+.reader-page .eyebrow { color: #8a5f1a; }
+.reader-page[data-theme=night] .eyebrow { color: var(--gold); }
+.reader-page h1 { font-family: var(--deco); font-size: clamp(1.6rem, 3vw, 2.4rem); margin-bottom: 14px; }
+.reader-controls { display: flex; gap: 8px; margin-bottom: 22px; }
+.reader-controls button, .reader-controls select { width: auto; padding: .4rem .8rem; border-radius: 8px; background: rgba(60, 40, 10, .1); border: 1px solid rgba(110, 70, 14, .5); color: inherit; font-family: var(--disp); font-size: .8rem; }
+.reader-page[data-theme=night] .reader-controls button, .reader-page[data-theme=night] .reader-controls select { background: rgba(226, 184, 87, .1); border-color: var(--line-strong); }
+.reader-controls select option { background: #fff; color: #222; }
+.reader-content { font-size: 1.28rem; line-height: 1.8; }
+.reader-content p { margin: 0 0 1.1em; text-align: justify; hyphens: auto; }
+.reader-content p:hover { background: rgba(226, 184, 87, .12); }
+.reader-empty { padding: 24px; border: 1px dashed rgba(110, 70, 14, .6); border-radius: 14px; }
+.reader-empty h2 { font-size: 1.3rem; }
+.reader-empty form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.reader-empty input[type=file] { width: auto; max-width: 100%; }
+.reader-loading { display: flex; align-items: center; gap: 14px; padding: 20px 0; }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(138, 95, 26, .3); border-top-color: #b8862d; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.reader-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(110, 70, 14, .4); }
+.reader-pagination .reader-tool { color: inherit; background: rgba(60, 40, 10, .1); border-color: rgba(110, 70, 14, .5); }
+.reader-page[data-theme=night] .reader-pagination .reader-tool { color: var(--gold-hi); background: rgba(226, 184, 87, .08); border-color: var(--line-strong); }
+
+/* ---------------------------------------------------------------- responsivo */
+@media (max-width: 1300px) {
+    .global-search { display: none; }
+    .nav-link { padding: 9px 12px; font-size: .84rem; }
+}
+@media (max-width: 1120px) {
+    .hero-title { white-space: normal; }
+    .topbar { grid-template-columns: 1fr auto; }
+    .main-nav { grid-column: 1 / -1; grid-row: 2; order: 3; width: 100%; }
+    .main-nav-inner { overflow-x: auto; justify-content: flex-start; scrollbar-width: none; padding-inline: 26px; }
+    .hero-section { grid-template-columns: 1fr; }
+    .hero-art { display: none; }
+    .home-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+    .house-banners { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+    .book-grid.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stats-grid, .search-filters { grid-template-columns: 1fr; }
+    .reader-layout { grid-template-columns: 1fr; }
+    .reader-sidebar { display: none; }
+}
+@media (max-width: 560px) {
+    .container { width: calc(100% - 28px); }
+    .topbar .brand-name { font-size: 1.5rem; }
+    .topbar .brand-mark { width: 52px; height: 44px; }
+    .nav-link span { font-size: .8rem; }
+    .book-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .avatar { width: 50px; height: 50px; }
+}
