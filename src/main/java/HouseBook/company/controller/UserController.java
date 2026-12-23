@@ -124,8 +124,6 @@ public class UserController {
     @Operation(summary = "Obter token CSRF", description = "Retorna o token CSRF necessário para requisições protegidas por CSRF.")
     @GetMapping("/csrf")
     public ResponseEntity<CsrfToken> csrf(CsrfToken csrfToken) {
-        return ResponseEntity.ok()
-                .cacheControl(CacheControl.noStore())
-                .body(csrfToken);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(csrfToken);
     }
 }

@@ -459,3 +459,29 @@ select option { background: var(--panel-solid); color: #f3e8cc; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ── Edição gótica: biblioteca noturna, veludo e latão envelhecido ── */
+:root {
+    --bg0:#090609; --bg1:#160b13; --panel:rgba(24,12,21,.91); --panel-solid:#190e18;
+    --glass:rgba(13,7,13,.88); --field:rgba(8,5,10,.88);
+    --ink:#f2e8e2; --muted:#b9a6aa; --gold:#c9a56a; --gold-hi:#f0d7a5; --gold-lo:#795638;
+    --gold-rgb:201,165,106; --accent:#8d344f; --on:#fff5ef;
+    --line:rgba(201,165,106,.25); --line-strong:rgba(201,165,106,.62);
+    --pa:rgba(35,17,30,.95); --pb:rgba(12,7,13,.97); --da:#241321; --db:#100910;
+    --na:#281321; --nb:#100910; --shadow:0 24px 70px rgba(0,0,0,.68);
+    --disp:'Cinzel','Times New Roman',serif; --deco:'Cinzel Decorative','Cinzel',serif;
+    color-scheme:dark;
+}
+body { background-color:#090609; color:var(--ink); }
+.forest-scene { background:radial-gradient(ellipse at 50% 8%,rgba(112,42,69,.24),transparent 48%),radial-gradient(ellipse at 50% 100%,rgba(78,27,43,.25),transparent 55%),linear-gradient(180deg,#080609 0%,#160b13 55%,#090609 100%); }
+.forest-scene .moon { background:radial-gradient(circle at 35% 35%,#f3dfbd,#bda27c 60%,#604c4b); box-shadow:0 0 35px rgba(221,184,139,.22),0 0 110px rgba(141,52,79,.15); opacity:.72; }
+.forest-scene .castle { opacity:.48; filter:sepia(.45) saturate(.65) hue-rotate(285deg) brightness(.58); }
+.forest-scene .shelf { opacity:.23; filter:sepia(.55) brightness(.55); }
+.topbar { background:linear-gradient(180deg,rgba(9,6,9,.96),rgba(9,6,9,.72)); border-bottom:1px solid rgba(201,165,106,.2); backdrop-filter:blur(16px); }
+.brand-name,.hero-title,.section-heading h2,.panel-head h2,.auth-card h1 { text-shadow:0 3px 22px rgba(201,165,106,.16); }
+.auth-card,.access-panel,.profile-menu { background:linear-gradient(145deg,rgba(37,19,32,.97),rgba(12,7,13,.98)); border:1px solid rgba(201,165,106,.42); box-shadow:0 25px 80px rgba(0,0,0,.72),inset 0 1px rgba(255,235,202,.05); }
+.auth-card::before,.panel::before { content:""; position:absolute; inset:8px; border:1px solid rgba(201,165,106,.13); border-radius:inherit; pointer-events:none; }
+button,.primary-button,.submit-button,.explore-button { transition:transform .22s ease,box-shadow .22s ease,background .22s ease,border-color .22s ease; }
+button:hover,.primary-button:hover,.submit-button:hover,.explore-button:hover { transform:translateY(-2px); }
+:focus-visible { outline:2px solid #f0d7a5 !important; outline-offset:3px; }
+input,select,textarea { border-color:rgba(201,165,106,.28) !important; }

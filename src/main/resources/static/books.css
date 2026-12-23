@@ -316,3 +316,32 @@ dialog::backdrop { background: radial-gradient(ellipse at center, rgba(14, 20, 6
     .book-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .avatar { width: 50px; height: 50px; }
 }
+
+/* ── Acabamento editorial gótico para a livraria ── */
+.container { position:relative; }
+.main-nav { background:linear-gradient(135deg,#e1c38c,#795638 48%,#d4b47a); }
+.main-nav-inner { background:linear-gradient(180deg,#281321,#100910); }
+.nav-link { letter-spacing:.055em; }
+.nav-link.active { background:linear-gradient(180deg,rgba(141,52,79,.25),rgba(201,165,106,.08)); }
+.hero-section { position:relative; isolation:isolate; }
+.hero-section::before { content:""; position:absolute; z-index:-1; inset:4% 2%; border:1px solid rgba(201,165,106,.16); border-radius:48% 48% 18px 18px / 22% 22% 18px 18px; background:radial-gradient(ellipse at 50% 0%,rgba(112,42,69,.22),transparent 68%); pointer-events:none; }
+.hero-kicker { color:#d4b47a; letter-spacing:.22em; text-transform:uppercase; }
+.hero-title { color:#f0d7a5; text-shadow:0 4px 35px rgba(141,52,79,.25); }
+.hero-copy .orn-line { opacity:.85; }
+.panel,.stat-card,.book-card,.content-section { border:1px solid rgba(201,165,106,.27); background:linear-gradient(150deg,rgba(35,17,30,.96),rgba(12,7,13,.96)); box-shadow:0 18px 48px rgba(0,0,0,.32),inset 0 1px rgba(255,240,220,.035); }
+.panel { overflow:hidden; }
+.panel-head h2,.section-heading h2 { color:#ecd4aa; letter-spacing:.035em; }
+.book-grid { gap:clamp(14px,2vw,25px); }
+.book-card { position:relative; overflow:hidden; border-radius:12px; padding:10px; transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease; }
+.book-card::before { content:""; position:absolute; inset:5px; border:1px solid rgba(201,165,106,.12); border-radius:9px; pointer-events:none; z-index:1; }
+.book-card:hover { transform:translateY(-7px); border-color:rgba(240,215,165,.7); box-shadow:0 22px 45px rgba(0,0,0,.5),0 0 25px rgba(141,52,79,.13); }
+.book-cover { border-radius:5px 8px 8px 5px; box-shadow:7px 9px 18px rgba(0,0,0,.45); }
+.book-card h3 { color:#f0e4d7; font-family:var(--serif); font-size:1.12rem; }
+.book-card p { color:#b9a6aa; }
+.filter-button { border-color:rgba(201,165,106,.3); }
+.filter-button.active { background:linear-gradient(135deg,#6f293f,#321522); border-color:#c9a56a; color:#f5dfb6; }
+.explore-button,.primary-button,.submit-button { background:linear-gradient(135deg,#8d344f,#512033 58%,#2b1421); border:1px solid rgba(240,215,165,.55); color:#fff0df; box-shadow:0 8px 24px rgba(76,25,45,.35),inset 0 1px rgba(255,255,255,.1); }
+.explore-button:hover,.primary-button:hover,.submit-button:hover { box-shadow:0 12px 30px rgba(141,52,79,.35),0 0 18px rgba(201,165,106,.13); }
+.global-search { border-color:rgba(201,165,106,.28); background:rgba(8,5,10,.8); }
+@media(max-width:760px){ .hero-section::before{inset:0;border-radius:24px}.book-card{padding:7px}.main-nav-inner{padding-inline:14px} }
+@media(prefers-reduced-motion:reduce){ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} }
