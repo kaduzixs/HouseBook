@@ -18,7 +18,7 @@
         }
         const response = await fetch(url, { ...options, method, headers, credentials: 'same-origin' });
         if (response.status === 401) {
-            location.assign('/');
+            if (String(url).startsWith('/user/me')) location.assign('/');
             throw new Error('Sua sessão expirou. Entre novamente.');
         }
         const type = response.headers.get('content-type') || '';
