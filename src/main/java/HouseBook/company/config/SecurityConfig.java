@@ -45,7 +45,15 @@ public class SecurityConfig {
                         .requestMatchers("/", "/index.html", "/auth.css", "/auth.js", "/scene.js", "/images/**", "/favicon.ico").permitAll()
                         .requestMatchers("/user/login", "/user/register").permitAll()
                         // A documentação da API agora exige login
-                        .anyRequest().authenticated());
+                        .anyRequest().authenticated())
+                .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> {
+                    String path = req.getRequestURI();
+                    if (path.startsWith("/api") || path.startsWith("/user")) {
+                        res.sendError(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED);
+                    } else {
+                        res.sendRedirect("/");
+                    }
+                }));
         return http.build();
     }
 }
