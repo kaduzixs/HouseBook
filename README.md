@@ -485,8 +485,9 @@ A configuração principal espera:
 |---|---|
 | `DB_USERNAME` | Usuário do PostgreSQL |
 | `DB_PASSWORD` | Senha do PostgreSQL |
+| `SESSION_COOKIE_SECURE` | Use `true` em produção com HTTPS para marcar o cookie de sessão como Secure (local HTTP: `false`) |
 
-A URL JDBC está definida no `application.yaml` para o pooler Supabase do projeto. Para outro ambiente, ajuste a URL por configuração externa ou perfil apropriado.
+A URL JDBC está definida no `application.yaml` para o pooler Supabase do projeto. Para outro ambiente, ajuste a URL por configuração externa ou perfil apropriado. Nunca versione `.idea/workspace.xml`, arquivos `.env` ou credenciais. Se uma senha já foi compartilhada em ZIP, Git ou log, faça a rotação antes de publicar.
 
 ### Executar
 
