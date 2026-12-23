@@ -71,6 +71,23 @@ public class BookService {
         }
     });
 
+    // Cache em memória das respostas da Gutendex (evita esperar a API externa a cada acesso)
+    private static final long POPULAR_TTL_MS = 10 * 60_000L;
+    private static final long SEARCH_TTL_MS = 5 * 60_000L;
+    private volatile JsonNode popularCache;
+    private volatile long popularCacheAt;
+    private final java.util.Map<String, Object[]> searchCache = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, Object[]>(64, .75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, Object[]> eldest) { return size() > 100; }
+    });
+
+    /** Aquece o cache da lista popular logo após a inicialização, sem atrasar o start. */
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    public void warmUp() {
+        Thread t = new Thread(() -> { try { getNewBooks(); } catch (Exception ex) { log.warn("Aquecimento do cache falhou: {}", ex.getMessage()); } }, "cache-warmup");
+        t.setDaemon(true);
+        t.start();
+    }
+
     // Cliente HTTP com limites de conexão e leitura para evitar requisições presas no Render.
     private final RestClient restClient = createGutendexClient();
     private final RestClient openLibraryClient = createOpenLibraryClient();
@@ -148,8 +165,13 @@ public class BookService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe título, autor ou assunto.");
         }
 
+        String cacheKey = (query.trim() + "|" + language + "|" + topic + "|" + mimeType).toLowerCase();
+        Object[] hit = searchCache.get(cacheKey);
+        if (hit != null && System.currentTimeMillis() - (Long) hit[0] < SEARCH_TTL_MS) return (JsonNode) hit[1];
         try {
-            return fetchSearch(query, language, topic, mimeType);
+            JsonNode found = fetchSearch(query, language, topic, mimeType);
+            searchCache.put(cacheKey, new Object[]{System.currentTimeMillis(), found});
+            return found;
         }
         catch (RestClientResponseException ex) {
             log.error("Gutendex respondeu HTTP {} ao pesquisar livros.", ex.getStatusCode().value(), ex);
@@ -162,19 +184,25 @@ public class BookService {
     }
 
     public JsonNode getNewBooks() {
+        JsonNode cached = popularCache;
+        if (cached != null && System.currentTimeMillis() - popularCacheAt < POPULAR_TTL_MS) return cached;
         try {
             JsonNode response = withRetry(() -> restClient.get().uri("/books/").retrieve().body(JsonNode.class)); // a Gutendex já ordena por popularidade
 
             if (response == null || !response.path("results").isArray()) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "A Gutendex retornou uma resposta inválida.");
             }
+            popularCache = response;
+            popularCacheAt = System.currentTimeMillis();
             return response;
         }
         catch (RestClientResponseException ex) {
+            if (cached != null) return cached;
             log.error("Gutendex respondeu HTTP {} ao carregar a seleção inicial.", ex.getStatusCode().value(), ex);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "A Gutendex respondeu com HTTP " + ex.getStatusCode().value() + ". Tente novamente mais tarde.", ex);
         }
         catch (RestClientException ex) {
+            if (cached != null) return cached;
             log.error("Falha de conexão ao carregar livros populares da Gutendex.", ex);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "O servidor não conseguiu se conectar à Gutendex. Verifique os logs do Render.", ex);
         }

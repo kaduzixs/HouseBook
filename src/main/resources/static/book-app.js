@@ -304,7 +304,10 @@
             $('#menu-profile-name').textContent = user.name;
             $('#profile-email').textContent = user.email;
             $('#profile-initial').textContent = (user.name || 'H').charAt(0).toUpperCase();
-            await Promise.all([loadLibrary(), loadDiscover(), loadHomeReviews()]);
+            await loadLibrary();
+            // Itens externos não seguram a tela: carregam em paralelo, cada um com seu próprio erro
+            loadDiscover().catch(e => feedback(e.message, true));
+            loadHomeReviews().catch(() => {});
         } catch (error) { feedback(error.message, true); }
     }
 
