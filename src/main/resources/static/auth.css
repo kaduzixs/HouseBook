@@ -485,3 +485,67 @@ button,.primary-button,.submit-button,.explore-button { transition:transform .22
 button:hover,.primary-button:hover,.submit-button:hover,.explore-button:hover { transform:translateY(-2px); }
 :focus-visible { outline:2px solid #f0d7a5 !important; outline-offset:3px; }
 input,select,textarea { border-color:rgba(201,165,106,.28) !important; }
+
+/* ================================================================
+   REDESIGN 2026 — livraria editorial contemporânea
+   Identidade textual “The Magic House” preservada.
+   ================================================================ */
+:root {
+    --bg0:#f5f2e9 !important; --bg1:#eee9dc !important;
+    --panel:rgba(255,255,255,.92) !important; --panel-solid:#fffdf8 !important;
+    --glass:rgba(255,255,255,.86) !important; --field:#f7f5ef !important;
+    --ink:#202b25 !important; --muted:#69756c !important;
+    --gold:#d85b3f !important; --gold-hi:#b94732 !important; --gold-lo:#a33c2b !important;
+    --metal:#d85b3f !important; --accent:#d85b3f !important; --on:#fff !important;
+    --parch:#f2e8d5 !important; --parch-2:#e5d5b8 !important; --parch-ink:#26352d !important;
+    --line:rgba(32,43,37,.15) !important; --line-strong:rgba(32,43,37,.28) !important;
+    --disp:'DM Sans', 'Arial', sans-serif !important;
+    --deco:'DM Sans', 'Arial', sans-serif !important;
+    --serif:'Georgia', serif !important;
+}
+html { background:#f5f2e9 !important; }
+body { background:#f5f2e9 !important; color:#202b25 !important; font-family:'DM Sans',Arial,sans-serif !important; }
+body::before { display:none !important; background:none !important; }
+body::after { opacity:0 !important; }
+.forest-scene,.forest-scene *, .hp-layer,.star-field,.moon,.castle,.shelf-scene,.scene-overlay { display:none !important; }
+.topbar { position:relative !important; background:#f5f2e9 !important; border-bottom:1px solid #dcd9ce !important; box-shadow:none !important; backdrop-filter:none !important; padding:18px clamp(20px,5vw,76px) !important; }
+.brand,.brand-name { color:#202b25 !important; text-shadow:none !important; font-family:'DM Sans',Arial,sans-serif !important; letter-spacing:-.055em !important; font-weight:900 !important; }
+.brand-name { font-size:clamp(1.45rem,2.5vw,2rem) !important; }
+.brand-mark { filter:none !important; }
+.realm-label { color:#69756c !important; }
+button,input,select,textarea { font-family:'DM Sans',Arial,sans-serif !important; }
+input,select,textarea { background:#fffdf8 !important; color:#202b25 !important; border:1px solid #d8d8ce !important; border-radius:10px !important; box-shadow:none !important; }
+input:focus,select:focus,textarea:focus { outline:3px solid rgba(216,91,63,.18) !important; border-color:#d85b3f !important; }
+.primary-button,.secondary-button,.explore-button,.submit-button { background:#d85b3f !important; color:#fff !important; border:1px solid #d85b3f !important; border-radius:999px !important; box-shadow:none !important; text-shadow:none !important; clip-path:none !important; }
+.primary-button:hover,.secondary-button:hover,.explore-button:hover,.submit-button:hover { background:#b94732 !important; transform:translateY(-2px); }
+.auth-card,.auth-panel,.form-card { background:#fffdf8 !important; color:#202b25 !important; border:1px solid #e1ded3 !important; border-radius:22px !important; box-shadow:0 18px 50px rgba(39,49,41,.08) !important; }
+.auth-card h1,.auth-card h2,.auth-panel h1,.auth-panel h2 { color:#202b25 !important; text-shadow:none !important; }
+.auth-card p,.auth-panel p { color:#69756c !important; }
+.card-ornament { color:#d85b3f !important; }
+a { color:#b94732; }
+
+
+/* THE MAGIC HOUSE — fantasia gótica: noite encantada, veludo e ouro antigo */
+:root {
+    --bg0:#08050f; --bg1:#160b20; --panel:rgba(22,10,29,.91); --panel-solid:#180d22;
+    --glass:rgba(13,7,20,.9); --field:rgba(8,4,14,.88);
+    --ink:#f2e6dc; --muted:#c0aebd; --gold:#c99b58; --gold-hi:#f1d39b; --gold-lo:#80552f;
+    --gold-rgb:201,155,88; --accent:#bd83c8; --on:#100817; --tint:rgba(150,82,172,.2);
+    --line:rgba(201,155,88,.34); --line-strong:rgba(201,155,88,.72);
+    --sky1:#05030b; --sky2:#10081b; --sky3:#25102d; --sky4:#090511;
+    --glow:rgba(142,70,172,.3); --moonglow:rgba(224,185,128,.2);
+    --pa:rgba(35,16,43,.94); --pb:rgba(10,5,17,.97); --da:rgba(38,17,47,.98); --db:rgba(10,5,17,.99);
+    --na:#24102e; --nb:#090511; color-scheme:dark;
+}
+html, body { background-color:#08050f; }
+body { background-image:radial-gradient(ellipse at 50% 0%,rgba(91,43,105,.28),transparent 48%),radial-gradient(ellipse at 10% 80%,rgba(94,35,63,.16),transparent 42%),linear-gradient(145deg,#08050f,#160b20 55%,#08050f); }
+body::after { content:"✦      ·        ✧             ·       ✦"; position:fixed; inset:4% 3% auto; z-index:0; pointer-events:none; color:rgba(232,199,148,.28); letter-spacing:2.2rem; font-size:1rem; text-shadow:0 0 18px #b68ad1; }
+.topbar, .page-content, main, .container { position:relative; z-index:1; }
+.brand-name, .gold-text, .hero-title { text-shadow:0 0 22px rgba(190,132,208,.25),0 3px 0 rgba(0,0,0,.5); }
+.auth-card, .panel, .access-panel, .parchment, .stat-card, .book-card { border:1px solid rgba(201,155,88,.38); box-shadow:0 18px 55px rgba(0,0,0,.58),inset 0 1px rgba(255,226,184,.06); }
+.auth-card, .panel, .access-panel { background:linear-gradient(145deg,rgba(39,18,48,.96),rgba(10,5,17,.97)); }
+input, select, textarea { background:rgba(5,3,10,.88); border-color:rgba(201,155,88,.38); }
+button, a { transition:filter .2s ease,transform .2s ease,border-color .2s ease; }
+button:hover, a:hover { filter:brightness(1.13); }
+:focus-visible { outline:2px solid #f1d39b; outline-offset:3px; }
+.lore-note { border-color:rgba(201,155,88,.38); background:linear-gradient(135deg,rgba(75,35,78,.32),rgba(12,6,18,.68)); }
