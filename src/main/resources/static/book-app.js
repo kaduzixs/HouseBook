@@ -39,7 +39,7 @@
 
     function coverUrl(book) {
         if (!book.googleBookId) return '';
-        return `/api/books/cover/${encodeURIComponent(book.googleBookId)}?title=${encodeURIComponent(book.title || '')}&author=${encodeURIComponent(book.authors || '')}`;
+        return `/api/books/cover/${encodeURIComponent(book.googleBookId)}?v=2&title=${encodeURIComponent(book.title || '')}&author=${encodeURIComponent(book.authors || '')}`;
     }
 
     function card(book, owned = false) {
@@ -49,7 +49,8 @@
         cover.className = 'book-cover';
         cover.alt = `Capa de ${book.title || 'livro'}`;
         cover.loading = 'lazy';
-        cover.src = book.thumbnail || coverUrl(book);
+        // As capas passam pelo backend: a CSP bloqueia imagens externas no navegador.
+        cover.src = coverUrl(book) || PLACEHOLDER;
         cover.onerror = () => { cover.onerror = null; cover.src = PLACEHOLDER; };
         const body = document.createElement('div');
         body.className = 'book-card-body';
@@ -238,8 +239,10 @@
         state.currentBook = book;
         $('#reader-book-title').textContent = book.title || 'Leitor HouseBook';
         $('#reader-book-author').textContent = book.authors || '';
-        $('#reader-cover').src = book.thumbnail || coverUrl(book);
-        $('#reader-cover').hidden = false;
+        const readerCover = $('#reader-cover');
+        readerCover.onerror = () => { readerCover.onerror = null; readerCover.src = PLACEHOLDER; };
+        readerCover.src = coverUrl(book) || PLACEHOLDER;
+        readerCover.hidden = false;
         $('#reader-loading').hidden = false;
         $('#reader-empty').hidden = true;
         $('#reader-content').replaceChildren();

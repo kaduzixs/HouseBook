@@ -412,6 +412,13 @@
           };
         }
 
+        // Obtém token CSRF antes de qualquer POST público (login/cadastro).
+        const csrfResponse = await fetch('/user/csrf', { credentials: 'same-origin' });
+        if (!csrfResponse.ok) throw new Error('Não foi possível iniciar uma sessão segura. Atualize a página.');
+        const csrf = await csrfResponse.json();
+        options.headers = new Headers(options.headers || {});
+        options.headers.set(csrf.headerName || 'X-CSRF-TOKEN', csrf.token);
+
         const response = await fetch(API[kind], {
           ...options,
           credentials: 'same-origin'
