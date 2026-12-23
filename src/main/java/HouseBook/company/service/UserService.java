@@ -1,159 +1,129 @@
 
-package HouseBook.company.service;
+package HouseBook.company.controller;
 
 import HouseBook.company.model.User.User;
+import HouseBook.company.service.UserService;
 
-import HouseBook.company.model.User.UserRepository;
-import HouseBook.company.util.ImageSniffer;
-import HouseBook.company.util.LoginAttempts;
-import HouseBook.company.util.PasswordPolicy;
-import jakarta.transaction.Transactional;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
+import jakarta.servlet.http.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.http.*;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.util.Locale;
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.regex.Pattern;
 
-@Service
-public class UserService {
-    private static final long MAX_PHOTO_SIZE = 2L * 1024 * 1024;
-    private static final Set<String> ALLOWED_PHOTO_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+@ApiResponse(responseCode = "429", description = "Limite de requisições excedido. Consulte Retry-After para saber quando tentar novamente.")
+@RestController
+@Tag(name = "Conta e autenticação", description = "Cadastro, login, sessão, perfil e token CSRF.")
+@RequestMapping("/user")
+public class UserController {
+    private final UserService userService;
 
-    /** Hash BCrypt falso: gasta o mesmo tempo quando o e-mail não existe, evitando descobrir contas pelo tempo de resposta. */
-    private static final String DUMMY_HASH = "$2a$10$erB5dESMt6duLd/ZyhVvSOHP2OO..YZTTjmXYVXvkAszTQfGok.pG";
-    private final LoginAttempts attempts = new LoginAttempts(5, 15L * 60 * 1000);
-
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
-    private String normalizarEmail(String email) {
-        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+    @Operation(summary = "Entrar", description = "Autentica por e-mail e senha e cria uma sessão HTTP. O cookie JSESSIONID deve ser mantido pelo cliente.")
+    @PostMapping("/login")
+    public ResponseEntity<String> login(@RequestParam(required = false) String email, @RequestParam(required = false) String password, HttpServletRequest request, HttpServletResponse response) {
+
+        Optional<User> usuario = userService.login(email, password);
+        if (usuario.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("E-mail ou senha inválidos.");
+        }
+
+        HttpSession session = request.getSession(true);
+        request.changeSessionId();
+
+        var auth = new UsernamePasswordAuthenticationToken(usuario.get().getId(), null, List.of());
+        var context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(auth);
+        SecurityContextHolder.setContext(context);
+        session.setAttribute("userId", usuario.get().getId());
+        new HttpSessionSecurityContextRepository().saveContext(context, request, response);
+
+        return ResponseEntity.ok("Login realizado com sucesso!");
     }
 
-    @Transactional
-    public boolean register(String name, String email, String password, MultipartFile foto) {
-        String nome = name == null ? "" : name.trim();
-        String emailNormalizado = normalizarEmail(email);
-
-        if (nome.isBlank() || nome.length() > 100) {
-            throw new IllegalArgumentException("Informe um nome válido com até 100 caracteres.");
+    @Operation(summary = "Cadastrar usuário", description = "Cria uma conta com nome, e-mail, senha e foto opcional (JPG, PNG ou WEBP, até 2 MB).")
+    @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> register(@RequestParam String name, @RequestParam String email, @RequestParam String password, @RequestParam(value = "foto", required = false) MultipartFile foto) {
+        try {
+            boolean registered = userService.register(name, email, password, foto);
+            if (registered) {
+                return ResponseEntity.status(HttpStatus.CREATED).body("Usuário cadastrado com sucesso!");
+            }
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Este e-mail já está cadastrado.");
         }
-        if (emailNormalizado.length() > 254 || !EMAIL_PATTERN.matcher(emailNormalizado).matches()) {
-            throw new IllegalArgumentException("Informe um e-mail válido.");
+        catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(ex.getMessage());
         }
-        String passwordError = PasswordPolicy.validate(password);
-        if (passwordError != null) {
-            throw new IllegalArgumentException(passwordError);
-        }
+    }
 
-        byte[] fotoBytes = null;
-        String contentType = null;
-
-        if (foto != null && !foto.isEmpty()) {
-            if (foto.getSize() > MAX_PHOTO_SIZE) {
-                throw new IllegalArgumentException("A foto deve ter no máximo 2 MB.");
-            }
-            contentType = foto.getContentType();
-            if (contentType == null || !ALLOWED_PHOTO_TYPES.contains(contentType.toLowerCase(Locale.ROOT))) {
-                throw new IllegalArgumentException("A foto deve ser JPG, PNG ou WEBP.");
-            }
-            try {
-                fotoBytes = foto.getBytes();
-            }
-            catch (IOException ex) {
-                throw new IllegalArgumentException("Não foi possível ler a foto enviada.");
-            }
-            contentType = ImageSniffer.detect(fotoBytes);
-            if (contentType == null) {
-                throw new IllegalArgumentException("O arquivo enviado não é uma imagem JPG, PNG ou WEBP válida.");
-            }
+    @Operation(summary = "Obter foto do perfil", description = "Retorna a imagem do usuário autenticado, quando cadastrada.")
+    @SecurityRequirement(name = "sessionCookie")
+    @GetMapping("/foto")
+    public ResponseEntity<byte[]> foto(Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof Long userId)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        if (userRepository.findByEmail(emailNormalizado).isPresent()) {
-            return false;
+        return userService.buscarPorId(userId).filter(user -> user.getFoto() != null && user.getFotoContentType() != null).map(user -> ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "private, no-store").contentType(MediaType.parseMediaType(user.getFotoContentType())).body(user.getFoto())).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @Operation(summary = "Atualizar perfil", description = "Atualiza o nome e, opcionalmente, a foto do usuário autenticado.")
+    @SecurityRequirement(name = "sessionCookie")
+    @PostMapping(value = "/profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> updateProfile(@RequestParam String name, @RequestParam(value = "foto", required = false) MultipartFile foto, Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof Long userId)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Sua sessão expirou. Entre novamente.");
         }
 
         try {
-            User usuario = new User(nome, emailNormalizado, passwordEncoder.encode(password), fotoBytes, contentType);userRepository.saveAndFlush(usuario);
-            return true;
+            userService.atualizarPerfil(userId, name, foto);
+            return ResponseEntity.ok("Perfil atualizado com sucesso!");
         }
-        catch (DataIntegrityViolationException ex) {
-            return false;
+        catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(ex.getMessage());
         }
     }
 
-    public Optional<User> login(String email, String password) {
-        if (email == null || password == null || email.isBlank() || password.isEmpty()) {
-            return Optional.empty();
+    @Operation(summary = "Consultar minha conta", description = "Retorna identificador, nome, e-mail e indicador de foto da sessão autenticada.")
+    @SecurityRequirement(name = "sessionCookie")
+    @GetMapping("/me")
+    public ResponseEntity<?> meusDados(Authentication authentication) {
+
+        if (authentication == null || !(authentication.getPrincipal() instanceof Long userId)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String key = normalizarEmail(email);
-        long now = System.currentTimeMillis();
-        if (attempts.isLocked(key, now)) {
-            return Optional.empty();
-        }
-
-        Optional<User> found = userRepository.findByEmail(key);
-        if (found.isEmpty()) {
-            passwordEncoder.matches(password, DUMMY_HASH);
-            attempts.recordFailure(key, now);
-            return Optional.empty();
-        }
-
-        User usuario = found.get();
-        boolean ok = usuario.getPassword() != null && !usuario.getPassword().isBlank()
-                && passwordEncoder.matches(password, usuario.getPassword());
-        if (ok) {
-            attempts.recordSuccess(key);
-            return found;
-        }
-        attempts.recordFailure(key, now);
-        return Optional.empty();
+        return userService.buscarPorId(userId).map(user -> ResponseEntity.ok(new UsuarioResponse(user.getId(), user.getName(), user.getEmail(), user.getFoto() != null))).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @Transactional
-    public User atualizarPerfil(Long id, String name, MultipartFile foto) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
-        if (name == null || name.isBlank() || name.trim().length() > 100) {
-            throw new IllegalArgumentException("Informe um nome válido com até 100 caracteres.");
-        }
-        user.setName(name.trim());
-        if (foto != null && !foto.isEmpty()) {
-            if (foto.getSize() > MAX_PHOTO_SIZE) {
-                throw new IllegalArgumentException("A foto deve ter no máximo 2 MB.");
-            }
-            String type = foto.getContentType();
-            if (type == null || !ALLOWED_PHOTO_TYPES.contains(type.toLowerCase(Locale.ROOT))) {
-                throw new IllegalArgumentException("A foto deve ser JPG, PNG ou WEBP.");
-            }
-            try {
-                byte[] bytes = foto.getBytes();
-                String realType = ImageSniffer.detect(bytes);
-                if (realType == null) {
-                    throw new IllegalArgumentException("O arquivo enviado não é uma imagem JPG, PNG ou WEBP válida.");
-                }
-                user.setFoto(bytes);
-                user.setFotoContentType(realType);
-            } catch (IOException ex) {
-                throw new IllegalArgumentException("Não foi possível ler a foto enviada.");
-            }
-        }
-        return userRepository.save(user);
+    public record UsuarioResponse(Long id, String name, String email, boolean hasPhoto) {}
+
+
+    @Operation(summary = "Sair", description = "Invalida a sessão HTTP atual.")
+    @SecurityRequirement(name = "sessionCookie")
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(HttpSession session) {
+        session.invalidate();
+        SecurityContextHolder.clearContext();
+        return ResponseEntity.ok("Logout realizado com sucesso!");
     }
 
-    public Optional<User> buscarPorId(Long id) {
-        return userRepository.findById(id);
+    @Operation(summary = "Obter token CSRF", description = "Retorna o token CSRF necessário para requisições protegidas por CSRF.")
+    @GetMapping("/csrf")
+    public ResponseEntity<CsrfToken> csrf(CsrfToken csrfToken) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(csrfToken);
     }
 }

@@ -340,13 +340,8 @@ public class BookService {
         String title = firstNonBlank(requestedTitle, savedBook == null ? null : savedBook.getTitle());
         String author = firstNonBlank(requestedAuthor, savedBook == null ? null : savedBook.getAuthors());
 
-        // Prioriza capas de edições publicadas indexadas no Open Library, não capas geradas pelo site.
-        CoverImage editionCover = findOpenLibraryCover(title, author);
-        if (editionCover != null) {
-            coverCache.put(id, editionCover);
-            return editionCover;
-        }
-
+        // Primeiro tenta a capa original informada pela Gutendex/Project Gutenberg.
+        // O Open Library fica apenas como alternativa, pois pode retornar outra edição.
         String savedThumbnail = savedBook == null ? null : savedBook.getThumbnail();
         for (String coverUrl : GutenbergCovers.candidates(savedThumbnail, id)) {
             try {
@@ -360,12 +355,19 @@ public class BookService {
                 log.warn("O endereço {} não devolveu uma imagem válida.", coverUrl);
             }
             catch (RestClientException ex) {
-                log.info("Não foi possível obter a capa do Gutenberg {}: {}", id, ex.getMessage());
+                log.info("Não foi possível obter a capa original do Gutenberg {}: {}", id, ex.getMessage());
             }
         }
 
+        // Só usa uma edição do Open Library se o Gutenberg realmente não tiver a capa.
+        CoverImage editionCover = findOpenLibraryCover(title, author);
+        if (editionCover != null) {
+            coverCache.put(id, editionCover);
+            return editionCover;
+        }
+
         coverMisses.put(id, System.currentTimeMillis() + COVER_MISS_TTL_MS);
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Não foi encontrada uma capa original para esta edição.");
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Não foi encontrada uma capa para esta edição.");
     }
 
     private CoverImage findOpenLibraryCover(String title, String author) {
