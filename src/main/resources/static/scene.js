@@ -3,6 +3,14 @@
 (() => {
     'use strict';
 
+    // Fontes carregadas sem bloquear a página (se o Google Fonts estiver lento, usa fontes do sistema)
+    try {
+        const font = document.createElement('link');
+        font.rel = 'stylesheet';
+        font.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cinzel+Decorative:wght@700;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap';
+        document.head.appendChild(font);
+    } catch (e) { /* ignora */ }
+
     function build() {
         const scene = document.querySelector('.forest-scene');
         if (!scene || scene.querySelector('.hp-layer')) return;
