@@ -214,3 +214,56 @@ label{display:block;margin:14px 0 6px;font-family:var(--disp);font-size:.9rem}.l
 @keyframes hp-rise { 0%{transform:translateY(20px) scale(.5);opacity:0} 20%{opacity:.85} 100%{transform:translateY(-120px) scale(1.2);opacity:0} }
 @keyframes hp-wand-float { to{transform:translate(18px,-22px) rotate(12deg)} }
 @media(prefers-reduced-motion:reduce) { .hp-layer { display:none; } }
+
+
+/* Sonserina: verde esmeralda e prata em toda a experiência. */
+html[data-theme="forest"] {
+    --bg0:#06110c;
+    --bg1:#0d2b1d;
+    --accent:#237a50;
+    --metal:#c7d2d0;
+    --on:#f4f7f5;
+    --ink:#edf3ee;
+    --muted:#b5c5bb;
+    --panel:rgba(4,18,12,.92);
+    --field:rgba(1,10,7,.72);
+    --line:rgba(199,210,208,.48);
+    --house-deep:#06110c;
+    --house-mid:#0d2b1d;
+    --house-glow:rgba(35,122,80,.26);
+    --house-edge:rgba(199,210,208,.55);
+    --house-card:rgba(5,25,16,.96);
+}
+html[data-theme="forest"] .forest-scene {
+    background:radial-gradient(ellipse at 78% 14%,rgba(35,122,80,.32),transparent 36%),
+    radial-gradient(ellipse at 48% 82%,rgba(199,210,208,.09),transparent 46%),
+    linear-gradient(180deg,#040b08,#0d2b1d 60%,#040b08);
+}
+html[data-theme="forest"] .forest-scene::before {
+    background-image:radial-gradient(1.5px 1.5px at 20px 30px,#dce8e2,transparent),
+    radial-gradient(1px 1px at 95px 85px,#69b58b,transparent),
+    radial-gradient(1.5px 1.5px at 165px 22px,#fff,transparent);
+}
+html[data-theme="forest"] .tree {
+    background-image:radial-gradient(circle at 30% 30%,#c7d2d0 0 2px,transparent 4px),
+    radial-gradient(circle at 62% 52%,#237a50 0 2px,transparent 4px),
+    radial-gradient(circle at 40% 70%,#c7d2d0 0 2px,transparent 4px);
+}
+html[data-theme="forest"] .moon { box-shadow:0 0 70px 24px rgba(199,210,208,.18); }
+html[data-theme="forest"] .brand-mark,
+html[data-theme="forest"] .crest,
+html[data-theme="forest"] .realm-dot,
+html[data-theme="forest"] .eyebrow,
+html[data-theme="forest"] .forest-signature { color:#c7d2d0; }
+html[data-theme="forest"] .crest { border-color:#c7d2d0; box-shadow:0 0 24px rgba(35,122,80,.6); }
+html[data-theme="forest"] .lore-note { border-left-color:#237a50; }
+html[data-theme="forest"] .switch-tab.active,
+html[data-theme="forest"] .submit-button {
+    background:linear-gradient(135deg,#2c9563,#155a3a);
+    color:#f4f7f5; border-color:#c7d2d0;
+}
+html[data-theme="forest"] .submit-button { box-shadow:0 4px 22px rgba(35,122,80,.4); }
+html[data-theme="forest"] .access-panel { border-color:rgba(199,210,208,.62); }
+html[data-theme="forest"] .hp-flying-book::before,
+html[data-theme="forest"] .hp-flying-book::after { border-color:#c7d2d0; }
+html[data-theme="forest"] .hp-book-spine { background:#c7d2d0; }
