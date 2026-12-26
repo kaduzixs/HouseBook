@@ -155,3 +155,66 @@ html[data-theme=forest]{--glow:rgba(120,220,160,.7)}html[data-theme=ember]{--glo
 }
 [data-theme] .floating-book,[data-theme] .library-wand { filter:drop-shadow(0 0 10px var(--accent)); }
 [data-mode="light"] [data-theme] .topbar { background:color-mix(in srgb,var(--bg1) 88%,white); }
+
+
+/* Sonserina: identidade verde e prata em todas as áreas da biblioteca. */
+html[data-theme="forest"] {
+    --accent:#237a50;
+    --metal:#c7d2d0;
+    --gold:#c7d2d0;
+    --gold-soft:#77a88d;
+    --glow:rgba(72,166,113,.62);
+    --glass:rgba(4,18,12,.92);
+    --card:rgba(7,29,19,.96);
+    --shadow:0 24px 70px rgba(0,0,0,.72);
+}
+html[data-theme="forest"] body::before {
+    background:linear-gradient(90deg,rgba(1,8,5,.84),transparent 18%,transparent 82%,rgba(1,8,5,.84)),
+    radial-gradient(ellipse at 75% 14%,rgba(35,122,80,.22),transparent 35%),
+    radial-gradient(ellipse at 50% 18%,transparent 20%,rgba(0,0,0,.48) 100%);
+}
+html[data-theme="forest"] .topbar {
+    background:linear-gradient(180deg,rgba(3,13,8,.98),rgba(7,27,17,.92));
+    border-bottom-color:rgba(199,210,208,.48);
+}
+html[data-theme="forest"] .brand { text-shadow:0 0 18px rgba(35,122,80,.3); }
+html[data-theme="forest"] .brand-mark {
+    border:1px solid #c7d2d0; background:linear-gradient(145deg,#174a32,#07170f);
+    color:#dce5e1;
+}
+html[data-theme="forest"] .hero-section {
+    border-color:rgba(199,210,208,.62);
+    background:linear-gradient(110deg,rgba(3,16,10,.98),rgba(10,48,30,.92) 55%,rgba(4,18,11,.94)),
+    radial-gradient(circle at 78% 42%,rgba(35,122,80,.25),transparent 42%);
+    box-shadow:0 0 0 5px rgba(0,0,0,.45),0 0 0 6px rgba(199,210,208,.2),0 30px 90px #000b,inset 0 0 90px #0009;
+}
+html[data-theme="forest"] .stat-card {
+    background:linear-gradient(135deg,rgba(10,48,30,.96),rgba(4,16,10,.98));
+    border-color:rgba(199,210,208,.34); border-left-color:#237a50;
+}
+html[data-theme="forest"] .stat-icon { background:rgba(35,122,80,.2); color:#c7d2d0; }
+html[data-theme="forest"] .toolbar { background:rgba(3,16,10,.88); border-color:rgba(199,210,208,.34); }
+html[data-theme="forest"] .filter-button:hover,
+html[data-theme="forest"] .filter-button.active { background:rgba(35,122,80,.24); border-color:#c7d2d0; }
+html[data-theme="forest"] .book-card {
+    background:linear-gradient(150deg,rgba(10,43,28,.98),rgba(3,13,8,.99));
+    border-color:rgba(199,210,208,.4);
+    box-shadow:0 14px 34px #0009,inset 0 0 0 5px rgba(199,210,208,.035);
+}
+html[data-theme="forest"] .book-card::after { border-color:rgba(199,210,208,.24); }
+html[data-theme="forest"] .book-card:hover { box-shadow:0 22px 46px #000c,0 0 24px rgba(35,122,80,.28); }
+html[data-theme="forest"] .book-cover { background:radial-gradient(ellipse,rgba(35,122,80,.34),#06110b 72%); }
+html[data-theme="forest"] .primary-button {
+    background:linear-gradient(135deg,#2d9563,#17603e 70%,#0d422b);
+    color:#f4f7f5; border-color:#c7d2d0;
+    box-shadow:0 7px 22px rgba(35,122,80,.3);
+}
+html[data-theme="forest"] .footer {
+    background:rgba(2,12,7,.94); border-top-color:rgba(199,210,208,.36); color:#c7d2d0;
+}
+html[data-theme="forest"] .section-heading { border-bottom-color:rgba(199,210,208,.4); }
+html[data-theme="forest"] .access-panel { background:rgba(4,18,12,.98); border-left-color:rgba(199,210,208,.58); }
+html[data-theme="forest"] .profile-menu,
+html[data-theme="forest"] .site-dialog { border-color:#c7d2d0; }
+html[data-theme="forest"] .floating-book,
+html[data-theme="forest"] .library-wand { filter:drop-shadow(0 0 10px #237a50); }
