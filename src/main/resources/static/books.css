@@ -91,3 +91,67 @@ html[data-theme=forest]{--glow:rgba(120,220,160,.7)}html[data-theme=ember]{--glo
 [data-theme=forest] .footer{background:rgba(3,3,2,.9);border-top-color:rgba(224,190,80,.35);color:#d7bd70}
 [data-theme=forest] .section-heading{border-bottom-color:rgba(224,190,80,.38)}
 [data-theme=forest] .access-panel{background:rgba(8,7,4,.98);border-left-color:rgba(224,190,80,.55)}
+
+
+/* Tema da casa aplicado à biblioteca inteira, sem deixar componentes presos ao dourado. */
+[data-theme] {
+    --gold:var(--metal);
+    --gold-soft:color-mix(in srgb,var(--metal) 68%,var(--accent));
+    --glass:color-mix(in srgb,var(--bg0) 88%,transparent);
+    --card:color-mix(in srgb,var(--bg1) 76%,var(--bg0));
+    --shadow:0 24px 70px color-mix(in srgb,var(--bg0) 85%,black);
+}
+[data-theme] body::before {
+    background:
+            linear-gradient(90deg,color-mix(in srgb,var(--bg0) 82%,transparent),transparent 18%,transparent 82%,color-mix(in srgb,var(--bg0) 82%,transparent)),
+            radial-gradient(ellipse at 75% 14%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 35%),
+            radial-gradient(ellipse at 50% 18%,transparent 20%,color-mix(in srgb,var(--bg0) 48%,transparent) 100%);
+}
+[data-theme] .topbar {
+    background:linear-gradient(180deg,color-mix(in srgb,var(--bg0) 97%,black),color-mix(in srgb,var(--bg1) 76%,transparent));
+    border-bottom-color:var(--house-edge);
+}
+[data-theme] .brand { text-shadow:0 0 18px color-mix(in srgb,var(--accent) 24%,transparent); }
+[data-theme] .brand-mark {
+    border:1px solid var(--metal); clip-path:none;
+    background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 42%,var(--bg1)),var(--bg0));
+    color:var(--metal);
+}
+[data-theme] .hero-section {
+    border-color:var(--house-edge);
+    background:linear-gradient(110deg,color-mix(in srgb,var(--bg0) 96%,black),color-mix(in srgb,var(--bg1) 88%,var(--accent)) 55%,color-mix(in srgb,var(--bg0) 90%,black)),
+    radial-gradient(circle at 78% 42%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 42%);
+    box-shadow:0 0 0 5px color-mix(in srgb,var(--bg0) 55%,transparent),0 0 0 6px color-mix(in srgb,var(--metal) 28%,transparent),0 30px 90px #000b,inset 0 0 90px #0009;
+}
+[data-theme] .stat-card {
+    background:linear-gradient(135deg,color-mix(in srgb,var(--bg1) 90%,var(--accent)),color-mix(in srgb,var(--bg0) 94%,black));
+    border-color:color-mix(in srgb,var(--metal) 34%,transparent);
+    border-left-color:var(--accent);
+}
+[data-theme] .stat-icon { background:color-mix(in srgb,var(--accent) 18%,transparent); color:var(--metal); }
+[data-theme] .toolbar { background:color-mix(in srgb,var(--bg0) 84%,transparent); border-color:var(--house-edge); }
+[data-theme] .filter-button:hover,[data-theme] .filter-button.active { background:color-mix(in srgb,var(--accent) 22%,transparent); border-color:var(--metal); }
+[data-theme] .book-card {
+    background:linear-gradient(150deg,color-mix(in srgb,var(--bg1) 82%,var(--accent)),color-mix(in srgb,var(--bg0) 98%,black));
+    border-color:color-mix(in srgb,var(--metal) 42%,transparent);
+    box-shadow:0 14px 34px #0009,inset 0 0 0 5px color-mix(in srgb,var(--metal) 4%,transparent);
+}
+[data-theme] .book-card::after { border-color:color-mix(in srgb,var(--metal) 28%,transparent); }
+[data-theme] .book-card:hover { box-shadow:0 22px 46px #000c,0 0 24px color-mix(in srgb,var(--accent) 24%,transparent); }
+[data-theme] .book-cover { background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 22%,var(--bg1)),var(--bg0) 72%); }
+[data-theme] .primary-button {
+    background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 84%,white),var(--accent) 70%,color-mix(in srgb,var(--accent) 75%,var(--bg0)));
+    color:var(--on); border-color:var(--metal);
+    box-shadow:0 7px 22px color-mix(in srgb,var(--accent) 24%,transparent);
+}
+[data-theme] .footer { background:color-mix(in srgb,var(--bg0) 92%,black); border-top-color:var(--house-edge); color:var(--metal); }
+[data-theme] .section-heading { border-bottom-color:var(--house-edge); }
+[data-theme] .access-panel { background:color-mix(in srgb,var(--bg0) 97%,black); border-color:var(--house-edge); }
+[data-theme] .global-search,[data-theme] .small-search,[data-theme] .tool-button,[data-theme] .profile-trigger {
+    border-color:color-mix(in srgb,var(--metal) 48%,transparent);
+}
+[data-theme] .profile-menu,[data-theme] .site-dialog {
+    background:color-mix(in srgb,var(--bg0) 96%,var(--bg1)); border-color:var(--metal);
+}
+[data-theme] .floating-book,[data-theme] .library-wand { filter:drop-shadow(0 0 10px var(--accent)); }
+[data-mode="light"] [data-theme] .topbar { background:color-mix(in srgb,var(--bg1) 88%,white); }
