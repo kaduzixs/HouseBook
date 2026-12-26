@@ -6,10 +6,10 @@
   // 'magic' é o tema padrão (noite azul e ouro); as demais são as casas.
   const HOUSES = {
     magic: { bar: '#0a0f2e' },
-    forest: { bar: '#0e2a1e' },
-    ember: { bar: '#2e0e13' },
-    violet: { bar: '#10213f' },
-    ocean: { bar: '#241f10' }
+    forest: { bar: '#080806' },
+    ember: { bar: '#100508' },
+    violet: { bar: '#070b19' },
+    ocean: { bar: '#100e05' }
   };
 
   const COLORS = {
