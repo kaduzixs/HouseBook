@@ -237,7 +237,7 @@
 
     async function openReader(book) {
         state.currentBook = book;
-        $('#reader-book-title').textContent = book.title || 'Leitor HouseBook';
+        $('#reader-book-title').textContent = book.title || 'Leitor The Magic House';
         $('#reader-book-author').textContent = book.authors || '';
         const readerCover = $('#reader-cover');
         readerCover.onerror = () => { readerCover.onerror = null; readerCover.src = PLACEHOLDER; };
