@@ -46,6 +46,20 @@
             layer.append(spark);
         }
 
+        // Livros encantados voando por toda a biblioteca.
+        for (let i = 0; i < 5; i++) {
+            const book = document.createElement('div');
+            book.className = 'hp-flying-book';
+            book.setAttribute('aria-hidden', 'true');
+            book.innerHTML = '<span class="hp-book-spine"></span><span class="hp-book-spark">✦</span>';
+            book.style.setProperty('--y', `${rnd(16, 78)}%`);
+            book.style.setProperty('--size', `${rnd(.72, 1.12)}`);
+            book.style.setProperty('--duration', `${rnd(28, 48)}s`);
+            book.style.setProperty('--delay', `${-rnd(0, 42)}s`);
+            book.style.setProperty('--sway', `${rnd(-12, 12)}vh`);
+            layer.append(book);
+        }
+
         // Duas varinhas flutuando devagar
         [['6%', '58%'], ['78%', '30%']].forEach(([x, y], i) => {
             const wand = document.createElement('img');
