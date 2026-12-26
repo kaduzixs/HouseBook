@@ -128,3 +128,15 @@ label{display:block;margin:14px 0 6px;font-family:var(--disp);font-size:.9rem}.l
 @media(max-width:860px){.page-content{grid-template-columns:1fr}.realm-label{display:none}.tree{opacity:.5}}
 @media(max-width:480px){.auth-card{padding:84px 20px 22px;border-radius:180px 180px 14px 14px/150px 150px 14px 14px}.house-choice-grid{gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.wand{display:none}}
+/* Identidade visual The Magic House — biblioteca gótica em ouro e obsidiana. */
+[data-theme=forest]{--bg0:#080806;--bg1:#211b0b;--accent:#d5a91f;--metal:#e8ca68;--on:#171105;--ink:#f3eddd;--muted:#c2b79a;--panel:rgba(10,9,5,.82);--field:rgba(4,4,2,.58)}
+.forest-scene{background:radial-gradient(ellipse at 76% 18%,rgba(190,145,22,.27),transparent 32%),radial-gradient(ellipse at 52% 82%,rgba(139,105,20,.16),transparent 45%),linear-gradient(180deg,#080806 0%,#171407 58%,#080806 100%)}
+.forest-scene::before{opacity:.72;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff9,transparent),radial-gradient(1px 1px at 95px 85px,#f3d77caa,transparent),radial-gradient(1.5px 1.5px at 165px 22px,#fffb,transparent)}
+.tree{background-color:#020201;background-image:radial-gradient(circle at 30% 30%,#f2c94c 0 2px,transparent 4px),radial-gradient(circle at 62% 52%,#f2c94c 0 2px,transparent 4px),radial-gradient(circle at 40% 70%,#f2c94c 0 2px,transparent 4px)}
+.pixel-book::before,.pixel-book::after{border-color:#d7b64d}
+.brand{letter-spacing:.025em}.brand-mark{color:var(--metal)}
+.auth-card{border-radius:210px 210px 16px 16px/170px 170px 16px 16px;background:linear-gradient(145deg,rgba(17,14,7,.94),rgba(7,7,5,.9));box-shadow:0 0 0 7px rgba(5,5,3,.82),0 0 0 8px rgba(218,183,75,.55),0 30px 80px #000c,inset 0 0 70px rgba(190,145,22,.12)}
+.switch-tab.active,.submit-button{background:linear-gradient(135deg,#f0c62d,#d59f12 72%,#a9780b);color:#171105}
+.submit-button{border-color:#f0d46f;box-shadow:0 4px 22px rgba(225,178,32,.32)}
+.input-wrap input{border-color:rgba(220,188,91,.55)}
+.access-toggle,.icon-button,.contrast-button,.segmented button,.reset-color-button{border-radius:3px}
