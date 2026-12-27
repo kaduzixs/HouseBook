@@ -248,6 +248,16 @@
                    role="status" aria-live="polite"></p>
             </form>
 
+            <p class="forgot-row"><button type="button" id="forgot-password-link">Esqueci minha senha</button></p>
+            <form id="forgot-password-form" class="mini-auth-form" hidden novalidate>
+                <label for="forgot-email">E-mail da sua conta</label>
+                <div class="input-wrap"><span class="field-icon" aria-hidden="true">✉</span>
+                    <input id="forgot-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="voce@exemplo.com" required>
+                </div>
+                <button class="submit-button" type="submit"><span>Enviar link de redefinição</span><b aria-hidden="true">→</b></button>
+                <p class="form-feedback" id="forgot-feedback" role="status" aria-live="polite"></p>
+            </form>
+
             <p class="switch-hint">
                 Ainda não tem uma conta?
                 <button type="button" data-open-register>Comece sua história</button>
@@ -326,6 +336,17 @@
                 Já tem uma conta?
                 <button type="button" data-open-login>Voltar para entrar</button>
             </p>
+        </div>
+
+        <div id="reset-password-panel" class="form-panel reset-password-panel" hidden>
+            <div class="form-heading"><span class="eyebrow">Uma nova página começa aqui</span><h2>Redefina sua <em>senha</em></h2><p>Escolha uma nova senha para seu grimório.</p></div>
+            <form id="reset-password-form" novalidate>
+                <label for="reset-password">Nova senha <span class="label-hint">mínimo de 8 caracteres</span></label>
+                <div class="input-wrap"><span class="field-icon" aria-hidden="true">⌑</span><input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+                <button class="submit-button" type="submit"><span>Salvar nova senha</span><b aria-hidden="true">✧</b></button>
+                <p class="form-feedback" id="reset-feedback" role="status" aria-live="polite"></p>
+            </form>
+            <p class="switch-hint"><button type="button" data-open-login>Voltar para entrar</button></p>
         </div>
 
         <div class="card-ornament ornament-bottom" aria-hidden="true">✧ ───────── ✧</div>

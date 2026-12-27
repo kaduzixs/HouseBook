@@ -6,6 +6,8 @@
     const API = {
       login: '/user/login',
       register: '/user/register',
+      forgot: '/user/forgot-password',
+      reset: '/user/reset-password',
       redirect: '/books.html'
     };
 
@@ -440,12 +442,16 @@
           );
         }
 
-        feedback(
-            fb,
-            'Tudo certo! Entrando na biblioteca...',
-            'ok'
-        );
+        if (kind === 'register') {
+          feedback(fb, data.message || responseText || 'Cadastro iniciado. Confira sua caixa de e-mail para confirmar o endereço.', 'ok');
+          form.reset();
+          if (preview) preview.hidden = true;
+          if (holder) holder.hidden = false;
+          btn.disabled = false;
+          return;
+        }
 
+        feedback(fb, 'Tudo certo! Entrando na biblioteca...', 'ok');
         location.assign(data.redirect || API.redirect);
 
       } catch (error) {
@@ -468,6 +474,63 @@
       e.preventDefault();
       submit(e.currentTarget, 'register');
     });
+
+    const forgotForm = $('#forgot-password-form');
+    $('#forgot-password-link')?.addEventListener('click', () => {
+      if (forgotForm) forgotForm.hidden = !forgotForm.hidden;
+      $('#forgot-email')?.focus();
+    });
+
+    async function postForm(url, values, feedbackElement) {
+      const csrfResponse = await fetch('/user/csrf', { credentials: 'same-origin' });
+      if (!csrfResponse.ok) throw new Error('Não foi possível iniciar uma sessão segura. Atualize a página.');
+      const csrf = await csrfResponse.json();
+      const headers = { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' };
+      headers[csrf.headerName || 'X-CSRF-TOKEN'] = csrf.token;
+      const response = await fetch(url, { method: 'POST', credentials: 'same-origin', headers, body: new URLSearchParams(values) });
+      const message = await response.text();
+      if (!response.ok) throw new Error(message || 'Não foi possível concluir a solicitação.');
+      feedback(feedbackElement, message, 'ok');
+      return message;
+    }
+
+    forgotForm?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = $('#forgot-email')?.value.trim() || '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { feedback($('#forgot-feedback'), 'Digite um e-mail válido.', 'error'); return; }
+      const button = $('.submit-button', forgotForm);
+      if (button) button.disabled = true;
+      try { await postForm(API.forgot, { email }, $('#forgot-feedback')); }
+      catch (error) { feedback($('#forgot-feedback'), error.message, 'error'); }
+      finally { if (button) button.disabled = false; }
+    });
+
+    const resetPanel = $('#reset-password-panel');
+    const resetToken = new URLSearchParams(location.search).get('resetToken');
+    if (resetToken && resetPanel) {
+      $('#login-panel').hidden = true; $('#register-panel').hidden = true;
+      $('.form-switch')?.setAttribute('hidden', ''); resetPanel.hidden = false;
+    }
+    resetPanel?.querySelector('[data-open-login]')?.addEventListener('click', () => {
+      resetPanel.hidden = true; $('.form-switch')?.removeAttribute('hidden'); showTab('login');
+    });
+    $('#reset-password-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const password = $('#reset-password')?.value || '';
+      if (password.length < 8) { feedback($('#reset-feedback'), 'A senha precisa ter no mínimo 8 caracteres.', 'error'); return; }
+      const button = $('.submit-button', e.currentTarget); if (button) button.disabled = true;
+      try {
+        await postForm(API.reset, { token: resetToken || '', password }, $('#reset-feedback'));
+        history.replaceState(null, '', '/');
+        setTimeout(() => { resetPanel.hidden = true; $('.form-switch')?.removeAttribute('hidden'); showTab('login'); }, 1800);
+      } catch (error) { feedback($('#reset-feedback'), error.message, 'error'); }
+      finally { if (button) button.disabled = false; }
+    });
+
+    const query = new URLSearchParams(location.search);
+    if (query.get('verified') === '1') feedback($('#login-feedback'), 'E-mail confirmado! Agora você já pode entrar.', 'ok');
+    if (query.get('verified') === '0') feedback($('#login-feedback'), 'O link de confirmação é inválido ou expirou. Solicite suporte para reativar o cadastro.', 'error');
+    if (query.has('verified')) history.replaceState(null, '', '/');
 
     $$('input').forEach(input => {
       input.addEventListener('input', () => {
