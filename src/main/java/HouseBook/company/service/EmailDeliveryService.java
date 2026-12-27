@@ -13,9 +13,7 @@ public class EmailDeliveryService {
     private final String from;
     private final String baseUrl;
 
-    public EmailDeliveryService(JavaMailSender mailSender,
-                                @Value("${app.mail.from:${spring.mail.username:}}") String from,
-                                @Value("${app.base-url:http://localhost:8080}") String baseUrl) {
+    public EmailDeliveryService(JavaMailSender mailSender, @Value("${app.mail.from:${spring.mail.username:}}") String from, @Value("${app.base-url:http://localhost:8080}") String baseUrl) {
         this.mailSender = mailSender;
         this.from = from;
         this.baseUrl = baseUrl.replaceAll("/$", "");
@@ -23,14 +21,12 @@ public class EmailDeliveryService {
 
     public void sendVerification(String email, String name, String token) {
         String link = baseUrl + "/user/verify-email?token=" + UriUtils.encodeQueryParam(token, StandardCharsets.UTF_8);
-        send(email, "Confirme seu e-mail — The Magic House",
-                "Olá, " + name + "!\n\nPara confirmar seu endereço de e-mail e ativar sua conta The Magic House, abra o link abaixo (válido por 24 horas):\n\n" + link + "\n\nSe você não criou esta conta, ignore esta mensagem.");
+        send(email, "Confirme seu e-mail — The Magic House", "Olá, " + name + "!\n\nPara confirmar seu endereço de e-mail e ativar sua conta The Magic House, abra o link abaixo (válido por 24 horas):\n\n" + link + "\n\nSe você não criou esta conta, ignore esta mensagem.");
     }
 
     public void sendPasswordReset(String email, String name, String token) {
         String link = baseUrl + "/?resetToken=" + UriUtils.encodeQueryParam(token, StandardCharsets.UTF_8);
-        send(email, "Redefinição de senha — The Magic House",
-                "Olá, " + name + "!\n\nRecebemos um pedido para redefinir a senha da sua conta. Use o link abaixo para criar uma nova senha (válido por 30 minutos):\n\n" + link + "\n\nSe você não solicitou a redefinição, ignore esta mensagem. Sua senha atual continuará a mesma.");
+        send(email, "Redefinição de senha — The Magic House", "Olá, " + name + "!\n\nRecebemos um pedido para redefinir a senha da sua conta. Use o link abaixo para criar uma nova senha (válido por 30 minutos):\n\n" + link + "\n\nSe você não solicitou a redefinição, ignore esta mensagem. Sua senha atual continuará a mesma.");
     }
 
     private void send(String to, String subject, String body) {
