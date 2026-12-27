@@ -1,233 +1,287 @@
-# HouseBook
+# The Magic House
 
-**Biblioteca pessoal e ambiente de leitura digital, com tema de Hogwarts.**
+**Biblioteca pessoal e ambiente de leitura digital com uma ambientação gótica e mágica inspirada nas quatro casas de Hogwarts.**
 
-O HouseBook é uma aplicação web desenvolvida em Java e Spring Boot para cadastro e autenticação de usuários, pesquisa de livros no catálogo Gutendex/Project Gutenberg, organização de uma biblioteca individual e acompanhamento da leitura por capítulos. A interface tem identidade visual inspirada em Harry Potter: estilo gótico e mágico, escolha entre as quatro casas de Hogwarts e um fundo animado com animais, varinhas e livros voando.
+O projeto, cujo nome técnico/repositório é **HouseBook**, oferece cadastro e autenticação de usuários, descoberta de livros, biblioteca individual, leitura digital, acompanhamento de progresso e avaliações da comunidade. A interface pública utiliza a marca **The Magic House**.
 
-> **Proprietário e desenvolvedor:** João.  
-> **Apoio de desenvolvimento:** ferramentas de inteligência artificial, incluindo Claude (Anthropic) e ChatGPT/GPT (OpenAI), foram utilizadas como apoio durante etapas de planejamento, consulta técnica, análise de alternativas, depuração, redesign visual da interface e elaboração da documentação. As ferramentas atuaram como assistentes; as decisões técnicas, integração, validação e responsabilidade pelo projeto permanecem com o proprietário/desenvolvedor.
+> **Autoria:** projeto idealizado, desenvolvido e mantido pelo proprietário do repositório. Ferramentas de inteligência artificial podem ter sido utilizadas como apoio em etapas de planejamento, consulta técnica, revisão e depuração; as decisões, integração, validação e responsabilidade pelo projeto permanecem com seu desenvolvedor.
+
+---
+
+## Sumário
+
+1. [Visão geral](#1-visão-geral)
+2. [Funcionalidades](#2-funcionalidades)
+3. [Tecnologias](#3-tecnologias)
+4. [Estrutura do projeto](#4-estrutura-do-projeto)
+5. [Interface, casas e acessibilidade](#5-interface-casas-e-acessibilidade)
+6. [Autenticação, confirmação de e-mail e recuperação de senha](#6-autenticação-confirmação-de-e-mail-e-recuperação-de-senha)
+7. [API e endpoints](#7-api-e-endpoints)
+8. [Modelo de dados](#8-modelo-de-dados)
+9. [Integrações externas](#9-integrações-externas)
+10. [Segurança](#10-segurança)
+11. [Limitação de requisições](#11-limitação-de-requisições-rate-limiting)
+12. [Configuração local](#12-configuração-local)
+13. [Configuração de e-mail SMTP](#13-configuração-de-e-mail-smtp)
+14. [Execução e build](#14-execução-e-build)
+15. [Docker](#15-docker)
+16. [Testes](#16-testes)
+17. [Swagger e OpenAPI](#17-swagger-e-openapi)
+18. [Limitações conhecidas e recomendações](#18-limitações-conhecidas-e-recomendações)
+19. [Créditos](#19-créditos)
 
 ---
 
 ## 1. Visão geral
 
-O sistema oferece:
+The Magic House é uma aplicação web com frontend estático e backend Java/Spring Boot. Os dados de usuários, livros, biblioteca, leitura e avaliações são persistidos em banco relacional.
 
-- Cadastro de conta com nome, e-mail e senha.
-- Autenticação baseada em sessão HTTP.
-- Consulta e atualização dos dados do perfil.
-- Foto de perfil opcional.
-- Pesquisa de livros por meio da API Gutendex.
-- Inclusão e remoção de livros na biblioteca individual.
-- Listagem de livros populares.
-- Abertura de livros e consulta de capítulos.
-- Importação de conteúdo em arquivo TXT.
+O frontend é servido pelo próprio Spring Boot a partir de `src/main/resources/static`. Não é necessário iniciar um servidor frontend separado.
+
+## 2. Funcionalidades
+
+### Conta e perfil
+
+- Cadastro com nome, e-mail, senha e foto de perfil opcional.
+- Confirmação do endereço de e-mail por link enviado à caixa postal.
+- Login por e-mail e senha, com sessão HTTP.
+- Recuperação de senha por link temporário enviado por e-mail.
+- Consulta e atualização do perfil.
+- Upload e exibição de foto de perfil.
+- Encerramento da sessão.
+
+### Livros e biblioteca
+
+- Pesquisa de livros no catálogo Gutendex/Project Gutenberg.
+- Exibição de livros populares.
+- Inclusão de livros na biblioteca individual.
+- Remoção de livros da biblioteca.
+- Histórico de leituras concluídas.
+- Consulta e exibição de capas, com busca externa e alternativas quando necessário.
+
+### Leitura
+
+- Abertura de livros e preparação do conteúdo quando disponível.
+- Listagem de capítulos e consulta do conteúdo de cada capítulo.
+- Importação de arquivos TXT de até 5 MB.
+- Processamento e divisão do texto em capítulos/partes.
 - Salvamento do capítulo e parágrafo atuais.
 - Marcação de leitura como concluída.
-- Tema visual de Hogwarts, com escolha da casa, modo claro, alto contraste e texto ampliado.
 
-O frontend estático utiliza HTML, CSS e JavaScript. O backend expõe endpoints REST e utiliza Spring Security, Spring Data JPA e PostgreSQL.
+### Comunidade
 
-## 2. Tecnologias
+- Feed global de avaliações.
+- Avaliações por livro.
+- Criação, edição e exclusão da própria avaliação.
+- Nota de 1 a 5 e comentário de até 2.000 caracteres, conforme validação do DTO.
 
-| Tecnologia | Uso |
+## 3. Tecnologias
+
+| Tecnologia | Utilização |
 |---|---|
 | Java 17 | Linguagem da aplicação |
-| Spring Boot 4.1.2 | Estrutura e inicialização do backend |
+| Spring Boot 4.1.2 | Inicialização e configuração do backend |
 | Spring WebMVC | Endpoints HTTP/REST |
-| Spring Security | Autenticação, sessão e autorização |
-| Spring Data JPA / Hibernate | Persistência e ORM |
-| PostgreSQL | Banco de dados relacional |
-| Supabase | Serviço PostgreSQL configurado para o ambiente |
+| Spring Security | Autenticação, sessão, autorização, CSRF e cabeçalhos de segurança |
+| Spring Data JPA / Hibernate | Persistência e mapeamento objeto-relacional |
+| PostgreSQL | Banco de dados de produção configurado no projeto |
+| Supabase | Hospedagem PostgreSQL indicada na URL JDBC atual |
+| H2 | Banco em memória usado nos testes |
 | BCrypt | Hash de senhas |
-| Jakarta Validation | Validação de parâmetros e DTOs |
-| Maven | Dependências e build |
-| springdoc-openapi 3.0.1 | Geração da especificação OpenAPI e interface Swagger UI |
-| HTML5, CSS3 e JavaScript | Interface web |
-| Google Fonts (Cinzel, Cinzel Decorative, EB Garamond) | Tipografia gótica do tema |
-| Gutendex / Project Gutenberg | Catálogo externo e origem de textos |
+| Jakarta Validation | Validação de requisições |
+| Spring Mail | Envio de confirmação e recuperação de senha |
+| Maven | Dependências, testes e empacotamento |
+| springdoc-openapi 3.0.1 | Geração de documentação OpenAPI/Swagger |
+| HTML5, CSS3 e JavaScript | Frontend sem framework JavaScript |
+| Google Fonts | Fontes Cinzel, Cinzel Decorative e EB Garamond, com alternativas locais |
+| Gutendex / Project Gutenberg | Catálogo e conteúdo de livros |
+| Open Library | Fonte consultada para capas, com alternativas do Gutenberg |
 
-## 3. Arquitetura
-
-A aplicação segue uma organização em camadas:
+## 4. Estrutura do projeto
 
 ```text
-src/main/java/HouseBook/company/
-├── config/       # Segurança, tratamento de exceções e OpenAPI
-├── controller/   # Endpoints HTTP
-├── dto/          # Objetos de resposta e transferência
-├── enums/        # Estados de leitura
-├── model/        # Entidades e repositórios JPA
-├── Request/      # Estruturas de entrada
-├── service/      # Regras de negócio e integrações externas
-└── util/         # Processamento de texto e capas
+HouseBook/
+├── src/
+│   ├── main/
+│   │   ├── java/HouseBook/company/
+│   │   │   ├── config/       # Segurança, rate limiting, OpenAPI e exceções
+│   │   │   ├── controller/   # Controllers REST
+│   │   │   ├── dto/          # DTOs de entrada e saída
+│   │   │   ├── enums/        # Enumerações
+│   │   │   ├── model/        # Entidades e repositórios JPA
+│   │   │   ├── Request/      # Objetos de requisição
+│   │   │   ├── service/      # Regras de negócio e integrações
+│   │   │   └── util/         # Validação, IP, capas e processamento de texto
+│   │   └── resources/
+│   │       ├── static/       # HTML, CSS, JavaScript e imagens
+│   │       └── application.yaml
+│   └── test/
+│       ├── java/             # Testes unitários e de integração
+│       └── resources/
+│           └── application-test.yaml
+├── .mvn/wrapper/             # Configuração do Maven Wrapper
+├── Dockerfile
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+└── README.md
 ```
 
-### Fluxo simplificado
+### Principais arquivos do frontend
 
-1. O cliente envia uma requisição HTTP.
-2. O Spring Security verifica a sessão e as regras de acesso.
-3. O controller valida e encaminha a operação.
-4. A camada de serviço executa as regras de negócio.
-5. Os repositórios JPA acessam o PostgreSQL quando necessário.
-6. O controller devolve o status HTTP e o corpo da resposta.
-
-## 4. Interface e tema de Hogwarts
-
-O frontend é estático (HTML, CSS e JavaScript puros, sem framework) e tem duas páginas:
-
-| Página | Conteúdo | Estilo | Script |
-|---|---|---|---|
-| `index.html` | Login e cadastro | `auth.css` | `auth.js` |
-| `books.html` | Biblioteca, descoberta de livros, histórico, perfil e leitor digital | `books.css` (importa `auth.css`) | `books.js` e `books-theme.js` |
-
-### Arquivos de tema
-
-| Arquivo | Função |
+| Arquivo | Responsabilidade |
 |---|---|
-| `auth.css` | Base visual de todo o site: variáveis de cor das casas, tipografia, cenário animado, cartão em arco gótico, painel de acessibilidade e escudos das casas |
-| `auth.js` | Tela de login/cadastro: escolha da casa, acessibilidade, validação, envio dos formulários e persistência das preferências |
-| `books.css` | Layout e componentes da página de livros; importa `auth.css` |
-| `books-theme.css` | Complemento da página de livros: animais, varinhas, livros e velas flutuantes, molduras góticas e texto legível sobre cada cor genérica |
-| `books-theme.js` | Monta o fundo animado, troca o animal ao mudar de casa, liga o modo claro e sincroniza as preferências com a tela de login |
+| `static/index.html` | Página inicial, login, cadastro, confirmação e redefinição de senha |
+| `static/auth.css` | Estilos da página de autenticação, temas, escudos e acessibilidade |
+| `static/auth.js` | Formulários de conta, login, recuperação e preferências |
+| `static/books.html` | Biblioteca, descoberta, histórico, comunidade e leitor |
+| `static/books.css` | Estilos da biblioteca; importa `auth.css` |
+| `static/books.js` | Interações principais da página de livros |
+| `static/book-theme.js` | Sincronização de tema e preferências da página de livros |
+| `static/book-app.js` | Inicialização e funcionalidades auxiliares da aplicação de livros |
+| `static/review.js` | Interações com avaliações e comunidade |
+| `static/scene.js` | Elementos e efeitos visuais da ambientação |
+| `static/images/` | Escudos das casas, ilustrações, ícones e demais imagens |
 
-Na página de livros, adicione no topo do `books.css`, logo abaixo da importação do `auth.css`:
+> Os arquivos de build em `target/` são artefatos gerados. A edição deve ser feita em `src/main/`; o Maven copia os recursos para o build durante a compilação.
 
-```css
-@import url('/auth.css');
-@import url('/books-theme.css');
-```
+## 5. Interface, casas e acessibilidade
 
-### Casas de Hogwarts
+A interface utiliza uma ambientação gótica, com molduras, ornamentos, cenário de castelo e elementos mágicos animados. A seleção da casa é feita pelo painel de acessibilidade.
 
-A casa é escolhida no painel de acessibilidade, em brasões em formato de escudo. O valor fica no atributo `data-theme` do elemento `<html>`.
-
-| Casa | `data-theme` | Animal | Cores |
+| Casa | Valor `data-theme` | Brasão/animal | Paleta |
 |---|---|---|---|
 | Sonserina | `forest` | Serpente | Verde e prata |
-| Grifinória | `ember` | Leão | Vermelho e ouro |
+| Grifinória | `ember` | Leão | Vermelho e dourado |
 | Corvinal | `violet` | Águia | Azul e bronze |
 | Lufa-Lufa | `ocean` | Texugo | Amarelo e preto |
 
-Ao escolher uma casa, mudam as cores do site inteiro e o animal exibido como marca d'água no fundo. O escudo selecionado recebe brilho, uma varinha e uma faísca animada.
+Os escudos utilizados ficam em `src/main/resources/static/images/`:
 
-### Ambientação
+- `house-slytherin.webp`
+- `house-gryffindor.webp`
+- `house-ravenclaw.webp`
+- `house-hufflepuff.webp`
 
-- Silhuetas de torres de castelo, lua, névoa e estrelas.
-- Velas flutuantes.
-- Livros voando com as páginas batendo.
-- Varinhas que riscam faíscas de tempos em tempos.
-- Animal da casa como marca d'água.
-- Animações desativadas automaticamente para quem usa `prefers-reduced-motion`.
+A seleção da casa altera o tema visual e a marca/brasão correspondente nos componentes que consomem essa preferência.
 
-### Acessibilidade e preferências
+### Opções de acessibilidade
 
-| Opção | Atributo em `<html>` | Descrição |
+- Tamanho de texto padrão ou ampliado.
+- Modo claro.
+- Alto contraste.
+- Seleção entre as quatro casas.
+- Cores genéricas de destaque e opção para retornar à cor da casa.
+- Link para pular ao conteúdo, foco visível e rótulos acessíveis.
+- Respeito à preferência do sistema por movimento reduzido, nos efeitos contemplados pelo CSS.
+
+### Preferências locais
+
+As preferências visuais são mantidas no `localStorage` do navegador. Entre as chaves usadas pelo frontend estão `hb-theme`, `hb-font`, `hb-mode`, `hb-contrast` e `hb-color`. Elas não representam configurações persistidas no banco nem são sincronizadas automaticamente entre dispositivos.
+
+## 6. Autenticação, confirmação de e-mail e recuperação de senha
+
+A autenticação utiliza sessão HTTP do Spring Security. O cadastro exige confirmação do endereço de e-mail antes que o usuário possa entrar.
+
+### Cadastro e confirmação
+
+1. O usuário envia nome, e-mail, senha e, opcionalmente, foto.
+2. O backend valida os dados e armazena a senha usando BCrypt.
+3. A conta é criada como não verificada.
+4. O sistema gera um token aleatório de confirmação e armazena somente o hash SHA-256 do token.
+5. O link de confirmação é enviado ao e-mail cadastrado.
+6. Ao abrir um link válido, a conta passa a ser marcada como verificada.
+
+O token de confirmação tem validade de **24 horas** e é marcado como utilizado após a confirmação. Tokens anteriores da mesma finalidade para o usuário são substituídos quando um novo é criado.
+
+### Recuperação de senha
+
+1. Na tela de login, o usuário seleciona a opção de recuperação e informa o e-mail.
+2. O backend responde com uma mensagem genérica, sem confirmar se o endereço está cadastrado.
+3. Quando a conta existe, é criado um token aleatório de redefinição; somente o hash SHA-256 é persistido.
+4. O link é enviado à caixa postal e permite cadastrar uma nova senha.
+5. O token expira em **30 minutos** e só pode ser utilizado uma vez.
+
+A nova senha passa pela mesma política de senha do cadastro. O fluxo não envia a senha atual por e-mail.
+
+### Política de senha
+
+A implementação em `PasswordPolicy` exige:
+
+- Mínimo de 8 caracteres.
+- Máximo de 72 bytes em UTF-8, limite relevante para BCrypt.
+- Pelo menos uma letra e um número.
+- Não pode ser apenas espaços.
+- Rejeição de uma lista de senhas comuns.
+
+### Endpoints públicos de conta
+
+| Método | Endpoint | Finalidade |
 |---|---|---|
-| Tamanho do texto | `data-font` (`normal` ou `large`) | Aumenta a escala da fonte |
-| Aparência | `data-mode="light"` | Modo claro em tons de pergaminho |
-| Contraste | `data-contrast="high"` | Alto contraste |
-| Casa | `data-theme` | Quatro temas de Hogwarts |
-| Cor genérica | `data-color` | Dez cores de destaque que substituem a cor da casa; "Usar cor do tema" remove a substituição |
+| POST | `/user/register` | Criar conta e disparar confirmação |
+| POST | `/user/login` | Autenticar e criar sessão |
+| GET | `/user/csrf` | Obter token CSRF |
+| GET | `/user/verify-email?token=...` | Validar token de confirmação |
+| POST | `/user/forgot-password` | Solicitar link de redefinição |
+| POST | `/user/reset-password` | Definir nova senha com token válido |
 
-Outras medidas: link "Pular para o conteúdo", foco visível, rótulos ARIA, painel que fecha com `Esc` e campos de formulário com mensagens de erro anunciadas por leitor de tela.
+### Configuração necessária para envio real
 
-### Persistência
+A implementação depende de um servidor SMTP acessível. Sem credenciais e remetente válidos, a aplicação não consegue entregar as mensagens. Consulte [Configuração de e-mail SMTP](#13-configuração-de-e-mail-smtp).
 
-As preferências são salvas no `localStorage` do navegador, e a escolha feita no login vale também na biblioteca:
+`APP_BASE_URL` também deve apontar para a URL pública correta da aplicação em produção; caso contrário, os links enviados poderão apontar para `localhost`.
 
-| Chave | Valor |
-|---|---|
-| `hb-theme` | `forest`, `ember`, `violet` ou `ocean` |
-| `hb-font` | `normal` ou `large` |
-| `hb-mode` | `light` (ausente no modo escuro) |
-| `hb-contrast` | `1` (ausente quando desativado) |
-| `hb-color` | Nome da cor genérica (ausente quando usa a cor da casa) |
+## 7. API e endpoints
 
-As preferências ficam apenas no navegador e não são enviadas ao servidor.
+Os endpoints abaixo refletem os mapeamentos dos controllers presentes no código.
 
-### Integração do frontend com a API
-
-- **Login:** `POST /user/login` com parâmetros de formulário (`email` e `password`). Em caso de sucesso, a página redireciona para `/books.html`.
-- **Cadastro:** `POST /user/register` com `multipart/form-data` (`name`, `email`, `password` e `foto` opcional). A resposta `201` não cria sessão: a interface mostra a confirmação e leva o usuário ao formulário de login com o e-mail já preenchido.
-- **Foto de perfil:** a interface valida tipo (JPG, PNG ou WEBP) e tamanho (até 2 MB) antes de enviar.
-- **Rate Limiting:** em caso de `429`, a interface informa quantos segundos aguardar, lendo o cabeçalho `Retry-After` ou o campo `retryAfterSeconds`.
-- **Erros:** a interface exibe o campo `message` das respostas de erro (`{ "status": ..., "message": ... }`).
-
-### Observações
-
-- O botão de alto contraste, a troca de casa e as cores genéricas na página de livros dependem do `books.js` tratar esses controles; o `books-theme.js` restaura as preferências salvas e as persiste, e liga apenas o modo claro.
-- As fontes são carregadas do Google Fonts; sem conexão, o site usa Georgia como alternativa.
-
-## 5. Documentação Swagger / OpenAPI
-
-A documentação interativa é gerada automaticamente a partir dos controllers e das anotações OpenAPI.
-
-Com a aplicação em execução:
-
-- **Swagger UI:** `http://localhost:8080/swagger-ui.html`
-- **OpenAPI JSON:** `http://localhost:8080/v3/api-docs`
-- **OpenAPI YAML:** `http://localhost:8080/v3/api-docs.yaml`
-
-Os caminhos `/swagger-ui/**` e `/v3/api-docs/**` estão liberados para consulta, sem exigir login. As operações que trabalham com a biblioteca e a leitura estão identificadas como protegidas por sessão. O Swagger também documenta a resposta HTTP `429` gerada pelo Rate Limiting.
-
-### Autenticação no Swagger
-
-O login é realizado por `POST /user/login`. Quando as credenciais são válidas, o servidor cria uma sessão e retorna o cookie `JSESSIONID`.
-
-Para testar as demais rotas:
-
-1. Execute `GET /user/csrf` e obtenha o token CSRF.
-2. Execute `POST /user/login` com `email` e `password`.
-3. Preserve o cookie `JSESSIONID` retornado pelo servidor.
-4. Nas operações protegidas por CSRF, envie o token no cabeçalho `X-CSRF-TOKEN`.
-5. Envie o cookie de sessão nas chamadas seguintes.
-
-O Swagger UI pode não compartilhar automaticamente a sessão com todos os navegadores ou ambientes de proxy. Se a sessão não for mantida na interface, utilize um cliente HTTP que preserve cookies, como Bruno, Insomnia ou Postman.
-
-## 6. Referência dos endpoints
-
-### 6.1 Conta e autenticação
-
-Base: `/user`
+### 7.1 Conta e autenticação — `/user`
 
 | Método | Endpoint | Acesso | Descrição |
 |---|---|---|---|
-| POST | `/user/register` | Público | Cadastra usuário via `multipart/form-data` |
-| POST | `/user/login` | Público | Autentica e cria sessão |
-| GET | `/user/csrf` | Público | Obtém token CSRF |
-| GET | `/user/me` | Sessão | Consulta os dados da conta autenticada |
-| GET | `/user/foto` | Sessão | Retorna a foto de perfil |
-| POST | `/user/profile` | Sessão | Atualiza nome e foto |
-| POST | `/user/logout` | Sessão | Invalida a sessão |
+| POST | `/user/register` | Público | Cadastro via `multipart/form-data` |
+| POST | `/user/login` | Público | Login por e-mail e senha; cria sessão |
+| GET | `/user/csrf` | Público | Retorna token CSRF |
+| GET | `/user/verify-email` | Público | Confirma o endereço por token |
+| POST | `/user/forgot-password` | Público | Solicita e-mail de recuperação |
+| POST | `/user/reset-password` | Público | Redefine senha com token |
+| GET | `/user/me` | Sessão | Consulta dados da conta autenticada |
+| GET | `/user/foto` | Sessão | Retorna foto de perfil |
+| POST | `/user/profile` | Sessão | Atualiza nome e/ou foto |
+| POST | `/user/logout` | Sessão | Invalida a sessão atual |
 
 #### Cadastro — `POST /user/register`
 
-Content-Type: `multipart/form-data`
+Content-Type: `multipart/form-data`.
 
-| Campo | Tipo | Obrigatório | Regra |
-|---|---|---:|---|
-| `name` | string | Sim | Não vazio; até 100 caracteres |
-| `email` | string | Sim | E-mail válido; até 254 caracteres |
-| `password` | string | Sim | De 8 a 72 caracteres |
-| `foto` | arquivo | Não | JPG, PNG ou WEBP; até 2 MB |
+| Campo | Obrigatório | Regra |
+|---|---:|---|
+| `name` | Sim | Nome não vazio, até 100 caracteres |
+| `email` | Sim | Formato de e-mail validado pela aplicação, até 254 caracteres |
+| `password` | Sim | Conforme a política de senha |
+| `foto` | Não | JPG, PNG ou WEBP; até 2 MB |
 
-Respostas principais: `201 Created`, `400 Bad Request` e `409 Conflict`.
+Respostas principais: `201 Created`, `400 Bad Request`, `409 Conflict` e `503 Service Unavailable` quando o envio do e-mail falha.
 
 #### Login — `POST /user/login`
 
-Parâmetros de formulário:
+Parâmetros de formulário: `email` e `password`. Retorna `200 OK` e cria o cookie de sessão quando as credenciais estão corretas e o e-mail já foi confirmado. Caso contrário, retorna `401 Unauthorized`.
 
-| Campo | Tipo | Obrigatório |
-|---|---|---:|
-| `email` | string | Sim |
-| `password` | string | Sim |
+#### Solicitar recuperação — `POST /user/forgot-password`
 
-Respostas: `200 OK` com criação da sessão ou `401 Unauthorized` para credenciais inválidas.
+Parâmetro de formulário: `email`. A resposta de sucesso é genérica para não revelar se existe uma conta associada ao endereço. O limite de requisições também se aplica.
+
+#### Redefinir senha — `POST /user/reset-password`
+
+Parâmetros de formulário: `token` e `password`. Tokens inexistentes, expirados ou já utilizados são rejeitados.
+
+#### Confirmar e-mail — `GET /user/verify-email`
+
+Parâmetro de consulta: `token`. Redireciona para a página inicial com `verified=1` quando a confirmação funciona ou `verified=0` quando o token é inválido/expirou.
 
 #### Consultar conta — `GET /user/me`
 
-Resposta de sucesso:
+Exemplo ilustrativo de resposta:
 
 ```json
 {
@@ -238,42 +292,32 @@ Resposta de sucesso:
 }
 ```
 
-Os valores acima são ilustrativos.
-
 #### Atualizar perfil — `POST /user/profile`
 
-Content-Type: `multipart/form-data`
+Content-Type: `multipart/form-data`. Campos: `name` obrigatório e `foto` opcional. A foto deve ser JPG, PNG ou WEBP, com até 2 MB.
 
-- `name`: nome atualizado, obrigatório.
-- `foto`: nova imagem, opcional.
+### 7.2 Livros e biblioteca — `/api/books`
 
-#### Foto — `GET /user/foto`
-
-Retorna os bytes da imagem com o tipo MIME armazenado. Respostas possíveis: `200 OK`, `401 Unauthorized` ou `404 Not Found`.
-
-### 6.2 Livros e biblioteca
-
-Base: `/api/books`
-
-As operações deste grupo exigem sessão autenticada.
+As rotas desse grupo exigem autenticação por sessão.
 
 | Método | Endpoint | Descrição |
 |---|---|---|
 | GET | `/api/books/mine` | Lista os livros da biblioteca do usuário |
-| GET | `/api/books/search` | Pesquisa no catálogo Gutendex |
-| POST | `/api/books/acquire/{googleBookId}` | Adiciona um livro à biblioteca |
-| POST | `/api/books/history/{userBookId}` | Marca o livro como concluído |
-| DELETE | `/api/books/{userBookId}` | Remove o livro da biblioteca |
-| GET | `/api/books/new` | Retorna livros populares da Gutendex |
+| GET | `/api/books/search` | Pesquisa na Gutendex |
+| POST | `/api/books/acquire/{googleBookId}` | Adiciona livro à biblioteca |
+| POST | `/api/books/history/{userBookId}` | Marca livro como concluído/histórico |
+| DELETE | `/api/books/{userBookId}` | Remove livro da biblioteca |
+| GET | `/api/books/cover/{googleBookId}` | Obtém imagem de capa |
+| GET | `/api/books/new` | Lista seleção popular da Gutendex |
 
 #### Pesquisa — `GET /api/books/search`
 
-| Parâmetro | Tipo | Obrigatório | Descrição |
-|---|---|---:|---|
-| `q` | string | Sim | Título, autor ou termo de pesquisa |
-| `language` | string | Não | Filtro de idioma |
-| `topic` | string | Não | Filtro de assunto |
-| `mimeType` | string | Não | Filtro de formato MIME |
+| Parâmetro | Obrigatório | Descrição |
+|---|---:|---|
+| `q` | Sim | Texto de pesquisa, como título, autor ou assunto |
+| `language` | Não | Filtro de idioma |
+| `topic` | Não | Filtro de assunto |
+| `mimeType` | Não | Filtro de formato MIME |
 
 Exemplo:
 
@@ -281,46 +325,30 @@ Exemplo:
 GET /api/books/search?q=sherlock&language=en
 ```
 
-#### Adicionar livro — `POST /api/books/acquire/{googleBookId}`
+#### Capas — `GET /api/books/cover/{googleBookId}`
 
-O identificador deve ser numérico e corresponder a um registro disponível na Gutendex. A operação cria ou reutiliza o registro global do livro e cria o vínculo com a biblioteca do usuário autenticado.
+Parâmetros opcionais: `title` e `author`. O backend procura uma capa externa e pode utilizar uma alternativa do Project Gutenberg. A resposta é armazenada em cache HTTP por até sete dias. A rota possui limite de requisições próprio.
 
-Respostas principais: `201 Created`, `400 Bad Request`, `404 Not Found` e `409 Conflict` quando o livro já pertence à biblioteca.
+### 7.3 Leitura — `/api/reader`
 
-#### Remover livro — `DELETE /api/books/{userBookId}`
-
-Remove somente o vínculo do livro com a biblioteca do usuário autenticado. Resposta de sucesso: `204 No Content`.
-
-### 6.3 Leitura e capítulos
-
-Base: `/api/reader`
-
-Todas as operações exigem sessão autenticada e verificam se o livro pertence à biblioteca do usuário.
+Todas as rotas verificam a sessão e a propriedade do livro pela conta autenticada.
 
 | Método | Endpoint | Descrição |
 |---|---|---|
-| GET | `/api/reader/{userBookId}` | Abre o livro e retorna o estado da leitura |
-| GET | `/api/reader/{userBookId}/chapters` | Lista os capítulos |
-| GET | `/api/reader/{userBookId}/chapters/{number}` | Retorna o conteúdo de um capítulo |
+| GET | `/api/reader/{userBookId}` | Abre o livro e retorna estado/sumário |
+| GET | `/api/reader/{userBookId}/chapters` | Lista capítulos |
+| GET | `/api/reader/{userBookId}/chapters/{number}` | Retorna um capítulo |
 | POST | `/api/reader/{userBookId}/content` | Importa conteúdo TXT |
-| PATCH | `/api/reader/{userBookId}/progress` | Atualiza o progresso |
-| POST | `/api/reader/{userBookId}/complete` | Marca a leitura como concluída |
+| PATCH | `/api/reader/{userBookId}/progress` | Atualiza progresso |
+| POST | `/api/reader/{userBookId}/complete` | Marca leitura como concluída |
 
-#### Importar conteúdo — `POST /api/reader/{userBookId}/content`
+#### Importar TXT
 
-Content-Type: `multipart/form-data`
+`POST /api/reader/{userBookId}/content`, Content-Type `multipart/form-data`, campo obrigatório `file`. O serviço aceita arquivos `.txt` de até 5 MB. O processamento reconhece diferentes codificações de texto e tenta separar capítulos.
 
-| Campo | Tipo | Obrigatório | Regra |
-|---|---|---:|---|
-| `file` | arquivo | Sim | Arquivo `.txt`, até 5 MB |
+#### Atualizar progresso
 
-O processador tenta reconhecer capítulos, remove elementos editoriais comuns do Project Gutenberg e divide textos longos em partes. O caractere de formulário (`\f`) pode ser usado para separar capítulos manualmente.
-
-A importação não permite substituir o texto oficial do Project Gutenberg quando ele já está disponível e processado para o livro.
-
-#### Atualizar progresso — `PATCH /api/reader/{userBookId}/progress`
-
-Content-Type: `application/json`
+`PATCH /api/reader/{userBookId}/progress`, Content-Type `application/json`:
 
 ```json
 {
@@ -329,260 +357,327 @@ Content-Type: `application/json`
 }
 ```
 
-- `currentChapter`: obrigatório, mínimo 1.
-- `currentParagraph`: obrigatório, mínimo 0.
+Os valores são exemplos; a validação é aplicada pelo DTO `ReadingProgressRequest`.
 
-Resposta de sucesso: `204 No Content`.
+### 7.4 Avaliações — `/api/reviews`
 
-## 7. Estados de leitura
+As rotas exigem sessão autenticada. Operações que alteram dados também exigem token CSRF.
 
-O enum `ReadingStatus` contém:
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | `/api/reviews/book/{bookId}` | Lista avaliações de um livro |
+| GET | `/api/reviews/global` | Feed global da comunidade |
+| POST | `/api/reviews/book/{bookId}` | Publica avaliação |
+| PUT | `/api/reviews/{reviewId}` | Edita a própria avaliação |
+| DELETE | `/api/reviews/{reviewId}` | Exclui a própria avaliação |
 
-| Estado | Significado |
-|---|---|
-| `WANT_TO_READ` | Deseja ler |
-| `READING` | Em leitura |
-| `COMPLETED` | Concluído |
-| `PAUSED` | Pausado |
-| `NAO_INICIADO` | Estado legado |
-| `EM_ANDAMENTO` | Estado legado |
-| `LIDO` | Estado legado |
-
-Os três últimos valores existem para compatibilidade com registros de versões anteriores.
+A avaliação aceita nota de 1 a 5 e comentário de até 2.000 caracteres. Cada usuário pode avaliar um livro uma vez; a edição e exclusão são restritas ao autor da avaliação.
 
 ## 8. Modelo de dados
 
-### User
+As entidades JPA identificadas no projeto incluem:
 
-Armazena a conta do usuário:
+| Entidade | Responsabilidade |
+|---|---|
+| `User` | Nome, e-mail único, senha com hash BCrypt, estado de confirmação de e-mail e foto opcional |
+| `EmailActionToken` | Hash do token, finalidade (confirmação ou redefinição), expiração e instante de utilização |
+| `Book` | Metadados globais do livro |
+| `UserBook` | Relação entre usuário e livro, estado e progresso individual |
+| `BookChapter` | Capítulos e conteúdo processado |
+| `BookReview` | Nota e comentário publicados por usuário para um livro |
 
-- identificador;
-- nome;
-- e-mail único;
-- hash da senha;
-- bytes da foto e tipo MIME.
-
-### Book
-
-Armazena os metadados compartilhados do catálogo:
-
-- identificador externo Gutendex;
-- título, autores e descrição;
-- editora e ISBN;
-- capa e URL do conteúdo;
-- idioma, assuntos e contagem de downloads;
-- formatos disponibilizados.
-
-### UserBook
-
-Representa a relação entre uma conta e um livro:
-
-- usuário e livro;
-- data de aquisição;
-- estado de leitura;
-- capítulo e parágrafo atuais;
-- datas de início e conclusão;
-- página atual e avaliação pessoal.
-
-A restrição única sobre `user_id` e `book_id` impede que o mesmo livro seja adicionado duas vezes à mesma biblioteca.
-
-### BookChapter
-
-Armazena capítulos processados associados a um livro, incluindo número, título e conteúdo.
+O Hibernate está configurado com `ddl-auto: update` no perfil principal. Para produção, recomenda-se adotar migrações versionadas em vez de depender exclusivamente da atualização automática do schema.
 
 ## 9. Integrações externas
 
 ### Gutendex
 
-Utilizada para pesquisar livros, carregar a seleção popular e recuperar metadados. A aplicação consulta `https://gutendex.com`.
+O backend consulta `https://gutendex.com` para pesquisa, seleção popular e metadados do catálogo Project Gutenberg. A disponibilidade depende do serviço externo.
 
 ### Project Gutenberg
 
-Quando há URL de texto integral disponível, o backend pode baixar o conteúdo para processamento e leitura. O cliente de download aceita apenas hosts pertencentes a `gutenberg.org` via HTTPS, aplica timeout e limita o tamanho do conteúdo.
+Quando há um texto integral compatível, o backend pode baixar o conteúdo para processamento. O cliente restringe hosts aceitos a domínios do Gutenberg via HTTPS, utiliza timeouts e limita o tamanho baixado (até 20 MB, com orçamento total aproximado de 55 segundos).
 
-**Capas.** `GET /api/books/cover/{id}` entrega a capa original do livro no mesmo domínio da aplicação. O backend tenta, em ordem, a URL `image/jpeg` informada pela Gutendex, a capa média e a pequena do Gutenberg; só aceita o que for imagem de verdade (JPEG, PNG, GIF ou WebP) e mantém as últimas 300 em cache de memória. Esse endpoint tem um limite próprio de 600 requisições por minuto por IP, para que uma grade de capas não consuma o limite das demais rotas.
+### Open Library e capas
 
-**Codificação do texto.** Tanto o download do Gutenberg quanto a importação de TXT passam por `TextDecoding`, que reconhece UTF-8 (com ou sem BOM), UTF-16 (com ou sem BOM, o "Unicode" do Bloco de Notas) e Windows-1252, e remove caracteres NUL, que o PostgreSQL não aceita em colunas `TEXT`. O tempo total de download de um livro é limitado a cerca de 55 segundos.
+A aplicação consulta dados de capas externas e pode recorrer a capas do Gutenberg. A imagem é entregue por uma rota do próprio backend, reduzindo a necessidade de o navegador acessar diretamente a origem externa.
 
-A disponibilidade dessas operações depende dos serviços externos e da existência de formatos compatíveis no catálogo.
+### PostgreSQL/Supabase
+
+A URL JDBC padrão do arquivo `application.yaml` aponta para um pooler Supabase. Para utilizar outro PostgreSQL, altere a URL por configuração externa ou ajuste o arquivo de configuração sem versionar credenciais.
 
 ## 10. Segurança
 
-Medidas identificadas no código:
+Medidas implementadas no código:
 
 - Senhas armazenadas com BCrypt.
-- Autenticação por sessão HTTP.
-- Troca do identificador de sessão após login.
-- Proteção CSRF do Spring Security, com exceção explícita para login e cadastro.
-- Verificação de propriedade do livro antes de operações de leitura.
-- Validação de nome, e-mail, senha e arquivo de imagem.
-- Restrição de tipo e tamanho para arquivos enviados.
-- Validação de host e protocolo na obtenção de textos externos.
-- Tratamento centralizado de erros sem exposição deliberada de detalhes internos inesperados.
-- Rate Limiting por IP para reduzir abuso de endpoints de autenticação, cadastro e demais rotas dinâmicas.
+- Confirmação de e-mail antes de permitir login.
+- Tokens de confirmação e redefinição gerados com fonte aleatória segura; somente hashes SHA-256 são persistidos.
+- Tokens com finalidade, validade e registro de utilização.
+- Mensagem genérica no pedido de recuperação para reduzir enumeração de contas.
+- Sessão HTTP e troca do identificador da sessão após login.
+- Cookie de sessão configurado como `HttpOnly` e `SameSite=Lax`; `Secure` é configurável.
+- Proteção CSRF do Spring Security.
+- Verificação de propriedade do livro e da avaliação antes de alterar dados.
+- Validação de senha, e-mail, nome e imagens enviadas.
+- Verificação do conteúdo real das imagens por assinatura, além do tipo declarado.
+- Limites de tamanho para fotos e arquivos TXT.
+- Content Security Policy e cabeçalhos HTTP adicionais.
+- Rate limiting por IP para login, cadastro, recuperação e demais rotas dinâmicas.
+- Validação de host/protocolo nas integrações de conteúdo externo.
 
-**Pontos para revisão antes de produção:** substituir o armazenamento em memória do Rate Limiting por uma solução distribuída caso existam múltiplas instâncias, revisar políticas de cookies `Secure`, `HttpOnly` e `SameSite` conforme o ambiente, avaliar cabeçalhos de segurança, configurar CORS somente se necessário e manter credenciais exclusivamente em variáveis de ambiente/segredos do provedor.
+### Cuidados para produção
 
-Se o site passar a restringir fontes externas por Content-Security-Policy, será preciso liberar `fonts.googleapis.com` e `fonts.gstatic.com`, usados pelas fontes do tema.
+- Use HTTPS e defina `SESSION_COOKIE_SECURE=true`.
+- Mantenha credenciais de banco e SMTP em variáveis de ambiente ou secret manager.
+- Defina `APP_BASE_URL` com o domínio HTTPS real.
+- Se a aplicação estiver atrás de proxy, habilite `TRUST_PROXY=true` somente quando `X-Forwarded-For` for controlado por um proxy confiável.
+- Revise política de backup, logs, monitoramento, atualização de dependências e migrações do banco.
+- Não publique arquivos `.env`, credenciais, tokens, dumps ou arquivos de configuração locais.
 
-## 11. Rate Limiting
+## 11. Limitação de requisições (Rate Limiting)
 
-O backend aplica limitação de requisições por endereço IP por meio do filtro `RateLimithing`, implementado com `OncePerRequestFilter` e janelas fixas de tempo. O filtro é executado antes do processamento dos controllers e mantém contadores separados para autenticação, cadastro e demais rotas dinâmicas.
+O filtro `RateLimithing` aplica janelas fixas por endereço IP. Os limites atuais no código são:
 
-| Grupo | Método e rota | Limite por IP | Janela |
+| Grupo | Método/rota | Limite | Janela |
 |---|---|---:|---|
-| Login | `POST /user/login` | 5 requisições | 1 minuto |
-| Cadastro | `POST /user/register` | 3 requisições | 1 hora |
-| Demais rotas dinâmicas | Todas as outras rotas não estáticas | 120 requisições | 1 minuto |
+| Login | `POST /user/login` | 5 | 1 minuto |
+| Cadastro | `POST /user/register` | 3 | 1 hora |
+| Recuperação | `POST /user/forgot-password` e `POST /user/reset-password` | 5 | 1 hora |
+| Capas | `/api/books/cover/**` | 600 | 1 minuto |
+| Geral | Outras rotas dinâmicas | 120 | 1 minuto |
 
-Os grupos de login, cadastro e rotas gerais possuem contadores independentes. Portanto, as chamadas de login e cadastro também passam pelo respectivo limite específico, em vez de consumir o contador geral. Recursos estáticos comuns (HTML, CSS, JavaScript, favicon, imagens e assets) não consomem o limite.
+Recursos estáticos (HTML, CSS, JavaScript, ícones e imagens) não consomem os limites. Os grupos específicos têm contadores separados do grupo geral.
 
-### Resposta quando o limite é excedido
+Quando o limite é excedido, a resposta é `429 Too Many Requests`, com `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining` e `X-RateLimit-Reset`. O corpo JSON inclui `status`, `message` e `retryAfterSeconds`.
 
-Quando o cliente ultrapassa o limite, a API interrompe o processamento e retorna `429 Too Many Requests`, sem executar a operação solicitada.
+Os contadores ficam em memória e são locais a cada instância. Para múltiplas instâncias, um armazenamento compartilhado (por exemplo, Redis) é recomendado. A identificação usa o IP remoto e só considera `X-Forwarded-For` quando `housebook.security.trust-proxy` está habilitado.
 
-Exemplo de resposta:
+Além do filtro HTTP, `UserService` possui controle de tentativas de login por endereço de e-mail, com bloqueio temporário após falhas consecutivas.
 
-```json
-{
-  "status": 429,
-  "message": "Limite de requisições excedido. Tente novamente mais tarde.",
-  "retryAfterSeconds": 42
-}
-```
-
-Cabeçalhos retornados:
-
-| Cabeçalho | Significado |
-|---|---|
-| `Retry-After` | Segundos que o cliente deve aguardar antes de tentar novamente |
-| `X-RateLimit-Limit` | Quantidade máxima de requisições na janela |
-| `X-RateLimit-Remaining` | Requisições restantes na janela atual |
-| `X-RateLimit-Reset` | Instante Unix, em segundos, em que a janela será reiniciada |
-
-O Swagger identifica a resposta `429` nas operações documentadas. O cliente deve respeitar `Retry-After` e evitar repetir imediatamente uma requisição bloqueada. A interface web já faz isso nas telas de login e cadastro, exibindo o tempo de espera.
-
-### Escopo e observações de implantação
-
-- A identificação do cliente utiliza `HttpServletRequest.getRemoteAddr()`. Em implantação atrás de proxy ou balanceador, configure a infraestrutura para encaminhar a identidade do cliente de forma confiável antes de adaptar essa estratégia. Não confie cegamente em `X-Forwarded-For` enviado pelo próprio cliente.
-- Os contadores são mantidos em memória. Em uma implantação com múltiplas instâncias, cada instância terá seus próprios contadores; para um limite global compartilhado, será necessário utilizar armazenamento distribuído, como Redis.
-- As janelas são fixas e reiniciam após o período configurado. O controle é por IP, não por conta de usuário.
-- Os limites são valores iniciais de proteção e podem ser ajustados conforme o tráfego real e as necessidades do serviço.
-
-## 12. Configuração e execução local
+## 12. Configuração local
 
 ### Pré-requisitos
 
-- JDK 17.
-- Maven (ou Maven Wrapper incluído).
-- Instância PostgreSQL acessível.
+- JDK 17 instalado e configurado.
+- PostgreSQL acessível (o padrão do projeto utiliza Supabase).
+- Acesso à internet para baixar dependências Maven e consultar serviços externos.
+- Servidor SMTP configurado para testar envio real de mensagens.
+
+O Maven Wrapper está incluído (`mvnw` para Linux/macOS e `mvnw.cmd` para Windows), portanto não é necessário instalar o Maven separadamente se o wrapper conseguir baixar sua distribuição.
 
 ### Variáveis de ambiente
 
-A configuração principal espera:
+| Variável | Obrigatória para | Descrição / padrão |
+|---|---|---|
+| `DB_USERNAME` | Banco principal | Usuário PostgreSQL; sem valor padrão |
+| `DB_PASSWORD` | Banco principal | Senha PostgreSQL; sem valor padrão |
+| `MAIL_HOST` | Envio de e-mail | Host SMTP; padrão `localhost` |
+| `MAIL_PORT` | Envio de e-mail | Porta SMTP; padrão `1025` |
+| `MAIL_USERNAME` | SMTP autenticado | Usuário SMTP; padrão vazio |
+| `MAIL_PASSWORD` | SMTP autenticado | Senha SMTP ou senha de app; padrão vazio |
+| `MAIL_SMTP_AUTH` | SMTP autenticado | Ativa autenticação SMTP; padrão `false` |
+| `MAIL_SMTP_STARTTLS` | SMTP com STARTTLS | Ativa STARTTLS; padrão `false` |
+| `APP_MAIL_FROM` | Envio de e-mail | Endereço remetente; usa `MAIL_USERNAME` como alternativa |
+| `APP_BASE_URL` | Links por e-mail | URL pública/base usada nos links; padrão `http://localhost:8080` |
+| `SESSION_COOKIE_SECURE` | Produção HTTPS | Define atributo `Secure` do cookie; padrão `false` |
+| `TRUST_PROXY` | Deploy atrás de proxy | O código lê `housebook.security.trust-proxy`; padrão `false` |
 
-| Variável | Finalidade |
-|---|---|
-| `DB_USERNAME` | Usuário do PostgreSQL |
-| `DB_PASSWORD` | Senha do PostgreSQL |
-| `SESSION_COOKIE_SECURE` | Use `true` em produção com HTTPS para marcar o cookie de sessão como Secure (local HTTP: `false`) |
+**Atenção à variável do proxy:** no código atual, a propriedade lida pelo filtro é `housebook.security.trust-proxy`. Para configurá-la por variável de ambiente Spring Boot, utilize `HOUSEBOOK_SECURITY_TRUST_PROXY=true` (não `TRUST_PROXY`).
 
-A URL JDBC está definida no `application.yaml` para o pooler Supabase do projeto. Para outro ambiente, ajuste a URL por configuração externa ou perfil apropriado. Nunca versione `.idea/workspace.xml`, arquivos `.env` ou credenciais. Se uma senha já foi compartilhada em ZIP, Git ou log, faça a rotação antes de publicar.
+O `application.yaml` contém a URL JDBC do pooler Supabase. Verifique se ela corresponde ao seu projeto e à região correta antes de executar.
 
-### Executar
+## 13. Configuração de e-mail SMTP
 
-Na raiz do projeto:
+O envio de e-mail é realizado por `EmailDeliveryService`, utilizando `spring-boot-starter-mail`.
+
+### Exemplo de configuração SMTP genérica
+
+Configure as variáveis de ambiente no sistema operacional ou na configuração de execução da IDE:
+
+```env
+MAIL_HOST=smtp.seuprovedor.com
+MAIL_PORT=587
+MAIL_USERNAME=seu-endereco@exemplo.com
+MAIL_PASSWORD=sua-senha-de-aplicativo
+MAIL_SMTP_AUTH=true
+MAIL_SMTP_STARTTLS=true
+APP_MAIL_FROM=seu-endereco@exemplo.com
+APP_BASE_URL=http://localhost:8080
+```
+
+Os valores acima são exemplos. Consulte a documentação do provedor de e-mail para obter host, porta e método de autenticação corretos. Para Gmail, normalmente é necessário utilizar uma senha de app, quando disponível para a conta, e não a senha normal de login.
+
+### Gmail (orientação geral)
+
+1. Ative a verificação em duas etapas na conta Google, se ainda não estiver ativa.
+2. Gere uma senha de app nas configurações de segurança da Conta Google, se a opção estiver disponível.
+3. Configure `MAIL_HOST=smtp.gmail.com` e `MAIL_PORT=587`.
+4. Defina `MAIL_USERNAME` e `APP_MAIL_FROM` com o endereço Gmail remetente.
+5. Defina `MAIL_PASSWORD` com a senha de app.
+6. Configure `MAIL_SMTP_AUTH=true` e `MAIL_SMTP_STARTTLS=true`.
+7. Reinicie a aplicação e teste o cadastro com um endereço de e-mail que você consiga acessar.
+
+Nunca coloque a senha de app diretamente no Git, README, ZIP compartilhado ou código-fonte. Se uma credencial real tiver sido incluída em um arquivo compartilhado, revogue-a e gere outra.
+
+### Links gerados
+
+- Confirmação: `/user/verify-email?token=...` — validade de 24 horas.
+- Recuperação: `/?resetToken=...` — validade de 30 minutos.
+
+Em produção, `APP_BASE_URL` deve ser o domínio público com HTTPS. O valor `localhost` só é adequado para desenvolvimento local.
+
+## 14. Execução e build
+
+Execute os comandos a partir da raiz do projeto.
+
+### Windows (PowerShell ou CMD)
+
+```bat
+mvnw.cmd clean spring-boot:run
+```
+
+### Linux/macOS
 
 ```bash
 ./mvnw clean spring-boot:run
 ```
 
-Executar testes:
+A aplicação utiliza a porta `8080` por padrão. Acesse:
+
+```text
+http://localhost:8080/
+```
+
+### Executar testes
+
+Windows:
+
+```bat
+mvnw.cmd test
+```
+
+Linux/macOS:
 
 ```bash
 ./mvnw test
 ```
 
-Empacotar:
+### Gerar pacote
+
+Windows:
+
+```bat
+mvnw.cmd clean package
+```
+
+Linux/macOS:
 
 ```bash
 ./mvnw clean package
 ```
 
-Após iniciar, abra `http://localhost:8080/swagger-ui.html`.
+O JAR gerado fica em `target/`.
 
-## 13. Docker
+## 15. Docker
 
 Construir a imagem:
 
 ```bash
-docker build -t housebook .
+docker build -t the-magic-house .
 ```
 
-Executar:
+Executar com as variáveis necessárias:
 
 ```bash
 docker run --rm -p 8080:8080 \
   -e DB_USERNAME="seu_usuario" \
   -e DB_PASSWORD="sua_senha" \
-  housebook
+  -e MAIL_HOST="smtp.seuprovedor.com" \
+  -e MAIL_PORT="587" \
+  -e MAIL_USERNAME="seu_email" \
+  -e MAIL_PASSWORD="sua_senha_de_app" \
+  -e MAIL_SMTP_AUTH="true" \
+  -e MAIL_SMTP_STARTTLS="true" \
+  -e APP_MAIL_FROM="seu_email" \
+  -e APP_BASE_URL="https://seu-dominio.com" \
+  -e SESSION_COOKIE_SECURE="true" \
+  the-magic-house
 ```
 
-O Dockerfile compila a aplicação em uma etapa Maven e executa o JAR em uma imagem JRE.
+Os valores são exemplos. Não use credenciais literais em scripts versionados. O Dockerfile incluído deve ser consultado para confirmar a estratégia de build e execução da imagem.
 
-## 14. Testes automatizados
+## 16. Testes
 
-Os testes existentes cobrem, entre outros pontos:
+Os testes existentes cobrem diferentes áreas, incluindo:
 
-- inicialização do contexto Spring;
-- cadastro válido;
-- rejeição de nome vazio, e-mail inválido e senha curta;
-- prevenção de e-mail duplicado;
-- armazenamento de senha em formato BCrypt;
-- autenticação com senha correta/incorreta;
-- processamento e divisão de textos em capítulos;
-- tratamento de títulos, ilustrações, versos e textos sem capítulos explícitos.
+- Inicialização do contexto da aplicação.
+- Configuração de segurança.
+- Cadastro e validações de usuário.
+- Regras de segurança do serviço de usuário.
+- Política de senha e tentativas de login.
+- Resolução de IP de cliente.
+- Processamento e decodificação de textos.
+- Validação de URLs do Gutenberg.
+- Detecção de conteúdo real de imagem.
+- Processamento/obtenção de capas.
 
-A cobertura não deve ser interpretada como garantia de que todos os fluxos estejam testados. Recomenda-se ampliar os testes de autorização, sessão, CSRF, upload, endpoints de livros e leitura. O frontend não possui testes automatizados.
+O perfil de teste (`application-test.yaml`) configura banco H2 em memória. A classe de integração de cadastro ativa o perfil `test`, mas o serviço de cadastro atual também tenta enviar a mensagem de confirmação. Portanto, a execução dos testes de integração de cadastro depende de um mecanismo de e-mail de teste/mock ou de um SMTP de teste disponível; a configuração H2, isoladamente, não simula o envio.
 
-## 15. Tratamento de erros
+A existência dos testes não significa que todos os fluxos estejam cobertos. Em especial, devem ser mantidos testes automatizados de ponta a ponta para confirmação de e-mail, expiração e uso único de tokens, redefinição de senha, autorização, CSRF, upload e leitura.
 
-O `ApiExceptionHandler` padroniza respostas de erros para `ResponseStatusException` e excesso de tamanho de upload.
+## 17. Swagger e OpenAPI
 
-Formato:
+A dependência `springdoc-openapi-starter-webmvc-ui` gera a especificação OpenAPI a partir dos controllers.
 
-```json
-{
-  "status": 400,
-  "message": "Descrição do problema."
-}
-```
+Caminhos usuais:
 
-O status e a mensagem variam conforme a operação. Nem todas as exceções da aplicação necessariamente passam pelo mesmo formato.
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+- OpenAPI YAML: `http://localhost:8080/v3/api-docs.yaml`
 
-## 16. Limitações e evolução
+**Acesso:** a configuração atual do `SecurityConfig` libera explicitamente as páginas estáticas e as rotas públicas de conta, mas não contém uma regra `permitAll` explícita para `/swagger-ui/**` ou `/v3/api-docs/**`. Como as demais rotas exigem autenticação, a documentação pode redirecionar/bloquear visitantes não autenticados. Se desejar Swagger público, ajuste as regras de autorização conscientemente e mantenha a política de segurança adequada ao ambiente.
 
-A documentação descreve os endpoints encontrados no código desta versão. Não significa que todos os requisitos de produção estejam concluídos.
+### Sessão e CSRF
 
-Evoluções recomendadas:
+O login bem-sucedido cria uma sessão HTTP identificada pelo cookie `JSESSIONID`. Para chamadas protegidas:
 
-1. Adicionar monitoramento e alertas para tentativas de autenticação e bloqueios por Rate Limiting.
-2. Fortalecer configuração de cookies e cabeçalhos HTTP.
-3. Ampliar testes de integração da biblioteca e do leitor.
-4. Adotar migrações versionadas de banco de dados.
-5. Definir política de backup, logs e observabilidade.
-6. Automatizar build, testes e deploy em pipeline CI/CD.
-7. Salvar a casa e as preferências de acessibilidade na conta do usuário, para que acompanhem o login em outros dispositivos.
-8. Hospedar as fontes do tema junto com a aplicação, evitando a dependência do Google Fonts.
+1. Obtenha o token por `GET /user/csrf`.
+2. Preserve o cookie de sessão retornado pelo servidor.
+3. Envie o token no cabeçalho indicado pelo objeto CSRF (normalmente `X-CSRF-TOKEN`) nas operações protegidas por CSRF.
+4. Mantenha o cookie de sessão nas chamadas seguintes.
 
-## 17. Créditos e responsabilidade
+Clientes HTTP e Swagger podem exigir configuração para compartilhar cookies entre chamadas.
 
-**HouseBook** — idealizado, desenvolvido e mantido por João.
+## 18. Limitações conhecidas e recomendações
 
-O uso de Claude e ChatGPT/GPT ocorreu como suporte de inteligência artificial ao processo de desenvolvimento, incluindo auxílio técnico, redesign visual da interface e revisão. Essas ferramentas não são proprietárias do produto e não substituem a autoria, as decisões, a validação ou a responsabilidade do desenvolvedor.
+- O envio real de mensagens depende de SMTP válido e de configuração correta do remetente.
+- O e-mail é validado por formato e depois confirmado por link; a validação sintática, sozinha, não comprova que uma caixa postal existe.
+- O token de confirmação expira em 24 horas. O fluxo atual não expõe endpoint público de reenvio de confirmação; se o link expirar, será necessário implementar um fluxo de reenvio/suporte.
+- O rate limiting é mantido em memória e não é compartilhado entre instâncias.
+- As preferências de tema e acessibilidade são locais ao navegador.
+- O schema é atualizado pelo Hibernate (`ddl-auto: update`); migrações versionadas são recomendadas para produção.
+- A disponibilidade de busca e conteúdo depende de Gutendex, Project Gutenberg, Open Library e conectividade externa.
+- A aplicação deve ser publicada atrás de HTTPS, com cookies Secure e segredos protegidos.
+- A documentação e os endpoints devem ser revalidados sempre que os controllers ou regras de segurança forem alterados.
 
-Harry Potter e os nomes das casas de Hogwarts pertencem aos seus respectivos detentores de direitos. O tema visual é uma homenagem de uso pessoal e não tem vínculo com a obra original.
+Melhorias recomendadas:
+
+1. Implementar testes de integração para todo o ciclo de confirmação e recuperação de e-mail com servidor SMTP simulado.
+2. Criar fluxo seguro de reenvio de confirmação de e-mail.
+3. Adotar migrações com Flyway ou Liquibase.
+4. Utilizar rate limiting distribuído se houver múltiplas instâncias.
+5. Ampliar logs, métricas, monitoramento e alertas sem registrar tokens ou credenciais.
+6. Revisar política de retenção e limpeza de tokens expirados.
+7. Configurar backups e plano de recuperação do PostgreSQL.
+8. Rever autorização e exposição pública do Swagger antes de publicar.
+
+## 19. Créditos
+
+**The Magic House / HouseBook** — projeto pessoal de biblioteca digital.
+
+Harry Potter, Hogwarts e os nomes/símbolos das casas são propriedades de seus respectivos titulares. O projeto utiliza uma ambientação temática e não declara vínculo oficial com os detentores desses direitos.
 
 ---
 
-*HouseBook — cada livro é um mundo. Cada leitor, uma jornada.*
+*The Magic House — cada livro é um mundo. Cada leitor, uma jornada.*
