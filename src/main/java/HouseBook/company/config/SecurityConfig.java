@@ -24,14 +24,14 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf(csrf -> {}).headers(headers -> headers.addHeaderWriter((HeaderWriter) (HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) -> response.setHeader("Content-Security-Policy", contentSecurityPolicyFor(request.getRequestURI()))).addHeaderWriter(new StaticHeadersWriter("Referrer-Policy", "no-referrer")).addHeaderWriter(new StaticHeadersWriter("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")).addHeaderWriter(new StaticHeadersWriter("Cross-Origin-Opener-Policy", "same-origin")).addHeaderWriter(new StaticHeadersWriter("Cross-Origin-Resource-Policy", "same-origin")).addHeaderWriter(new StaticHeadersWriter("X-Permitted-Cross-Domain-Policies", "none"))).authorizeHttpRequests(auth -> auth.requestMatchers("/", "/index.html", "/auth.css", "/auth.js", "/scene.js", "/images/**", "/favicon.ico").permitAll().requestMatchers("/user/login", "/user/register", "/user/csrf").permitAll().anyRequest().authenticated()).exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> {String path = req.getRequestURI();
-                    if (path.startsWith("/api") || path.startsWith("/user")) {
-                        res.sendError(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED);
-                    }
-                    else {
-                        res.sendRedirect("/");
-                    }
-                }));
+        http.csrf(csrf -> {}).headers(headers -> headers.addHeaderWriter((HeaderWriter) (HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response) -> response.setHeader("Content-Security-Policy", contentSecurityPolicyFor(request.getRequestURI()))).addHeaderWriter(new StaticHeadersWriter("Referrer-Policy", "no-referrer")).addHeaderWriter(new StaticHeadersWriter("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")).addHeaderWriter(new StaticHeadersWriter("Cross-Origin-Opener-Policy", "same-origin")).addHeaderWriter(new StaticHeadersWriter("Cross-Origin-Resource-Policy", "same-origin")).addHeaderWriter(new StaticHeadersWriter("X-Permitted-Cross-Domain-Policies", "none"))).authorizeHttpRequests(auth -> auth.requestMatchers("/", "/index.html", "/auth.css", "/auth.js", "/scene.js", "/images/**", "/favicon.ico").permitAll().requestMatchers("/user/login", "/user/register", "/user/csrf", "/user/verify-email", "/user/forgot-password", "/user/reset-password").permitAll().anyRequest().authenticated()).exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> {String path = req.getRequestURI();
+            if (path.startsWith("/api") || path.startsWith("/user")) {
+                res.sendError(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED);
+            }
+            else {
+                res.sendRedirect("/");
+            }
+        }));
         return http.build();
     }
 }

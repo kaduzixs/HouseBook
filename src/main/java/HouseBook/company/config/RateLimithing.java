@@ -23,6 +23,7 @@ public class RateLimithing extends OncePerRequestFilter {
 
     private static final Limit LOGIN_LIMIT = new Limit(5, MINUTE);
     private static final Limit REGISTER_LIMIT = new Limit(3, HOUR);
+    private static final Limit RECOVERY_LIMIT = new Limit(5, HOUR);
     private static final Limit GENERAL_LIMIT = new Limit(120, MINUTE);
     // Cada cartão de livro pede uma imagem; uma grade de 32 capas não pode gastar o limite das demais rotas.
     private static final Limit COVER_LIMIT = new Limit(600, MINUTE);
@@ -88,6 +89,9 @@ public class RateLimithing extends OncePerRequestFilter {
         if ("POST".equalsIgnoreCase(request.getMethod()) && "/user/register".equals(path)) {
             return REGISTER_LIMIT;
         }
+        if ("POST".equalsIgnoreCase(request.getMethod()) && ("/user/forgot-password".equals(path) || "/user/reset-password".equals(path))) {
+            return RECOVERY_LIMIT;
+        }
         if (path.startsWith(COVER_PATH)) {
             return COVER_LIMIT;
         }
@@ -101,6 +105,9 @@ public class RateLimithing extends OncePerRequestFilter {
         }
         if ("/user/register".equals(path) && "POST".equalsIgnoreCase(request.getMethod())) {
             return "register";
+        }
+        if (("/user/forgot-password".equals(path) || "/user/reset-password".equals(path)) && "POST".equalsIgnoreCase(request.getMethod())) {
+            return "account-recovery";
         }
         if (path.startsWith(COVER_PATH)) {
             return "cover";
