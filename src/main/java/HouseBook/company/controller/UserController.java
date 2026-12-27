@@ -38,7 +38,7 @@ public class UserController {
 
         Optional<User> usuario = userService.login(email, password);
         if (usuario.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("E-mail ou senha inválidos.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("E-mail ou senha inválidos. Se acabou de criar sua conta, confirme o endereço pelo link enviado ao seu e-mail.");
         }
 
         HttpSession session = request.getSession(true);
@@ -60,11 +60,47 @@ public class UserController {
         try {
             boolean registered = userService.register(name, email, password, foto);
             if (registered) {
-                return ResponseEntity.status(HttpStatus.CREATED).body("Usuário cadastrado com sucesso!");
+                return ResponseEntity.status(HttpStatus.CREATED).body("Cadastro iniciado! Enviamos um link de confirmação para sua caixa de e-mail. Abra a mensagem para ativar sua conta.");
             }
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Este e-mail já está cadastrado.");
         }
         catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(ex.getMessage());
+        }
+        catch (RuntimeException ex) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body("Não foi possível enviar o e-mail de confirmação. Verifique a configuração SMTP e tente novamente.");
+        }
+    }
+
+    @Operation(summary = "Confirmar e-mail", description = "Valida o token de confirmação enviado ao endereço cadastrado.")
+    @GetMapping("/verify-email")
+    public ResponseEntity<Void> verifyEmail(@RequestParam String token) {
+        boolean verified = userService.verificarEmail(token);
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(java.net.URI.create(verified ? "/?verified=1" : "/?verified=0"))
+                .build();
+    }
+
+    @Operation(summary = "Solicitar redefinição de senha", description = "Envia um link temporário ao e-mail cadastrado, sem revelar se a conta existe.")
+    @PostMapping("/forgot-password")
+    public ResponseEntity<String> forgotPassword(@RequestParam String email) {
+        try {
+            userService.solicitarRedefinicao(email);
+            return ResponseEntity.ok("Se houver uma conta para esse endereço, enviaremos um link de redefinição.");
+        } catch (RuntimeException ex) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Não foi possível enviar o e-mail agora. Tente novamente mais tarde.");
+        }
+    }
+
+    @Operation(summary = "Redefinir senha", description = "Define uma nova senha usando um token de uso único e validade curta.")
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(@RequestParam String token, @RequestParam String password) {
+        try {
+            boolean changed = userService.redefinirSenha(token, password);
+            if (!changed) return ResponseEntity.badRequest().body("Este link é inválido, expirou ou já foi utilizado. Solicite outro.");
+            return ResponseEntity.ok("Senha redefinida com sucesso. Você já pode entrar com a nova senha.");
+        } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(ex.getMessage());
         }
     }
