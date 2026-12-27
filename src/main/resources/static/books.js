@@ -30,9 +30,25 @@
     $$(selector).forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset[key] === value)));
   }
 
+  const HOUSE_CRESTS = {
+    forest: { src: '/images/house-slytherin.webp', alt: 'Brasão da Sonserina' },
+    ember: { src: '/images/house-gryffindor.webp', alt: 'Brasão da Grifinória' },
+    violet: { src: '/images/house-ravenclaw.webp', alt: 'Brasão da Corvinal' },
+    ocean: { src: '/images/house-hufflepuff.webp', alt: 'Brasão da Lufa-Lufa' }
+  };
+
+  function syncHeroCrest(theme) {
+    const crest = $('#hero-house-crest');
+    if (!crest) return;
+    const house = HOUSE_CRESTS[theme] || HOUSE_CRESTS.forest;
+    crest.src = house.src;
+    crest.alt = house.alt;
+  }
+
   function applyTheme(value) {
     const theme = HOUSES[value] ? value : 'magic';
     root.dataset.theme = theme;
+    syncHeroCrest(theme);
 
     $('meta[name="theme-color"]')?.setAttribute('content', HOUSES[theme].bar);
     setPressed('[data-theme-choice]', 'themeChoice', theme);
