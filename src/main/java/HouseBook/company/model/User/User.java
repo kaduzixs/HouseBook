@@ -22,6 +22,9 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(name = "email_verified", nullable = false, columnDefinition = "boolean default true")
+    private boolean emailVerified = true;
+
     @Column(name = "foto", columnDefinition = "bytea")
     private byte[] foto;
 
@@ -30,6 +33,9 @@ public class User {
 
     protected User() {
     }
+
+    public boolean isEmailVerified() { return emailVerified; }
+    public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
 
     public User(String name, String email, String password, byte[] foto, String fotoContentType) {
         this.name = name;
