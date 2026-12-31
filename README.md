@@ -147,6 +147,8 @@ HouseBook/
 
 ## 5. Interface, casas e acessibilidade
 
+- A tela inicial de autenticação utiliza aparência escura fixa; a preferência clara antiga salva no navegador é limpa ao carregar a página.
+
 A interface utiliza uma ambientação gótica, com molduras, ornamentos, cenário de castelo e elementos mágicos animados. A seleção da casa é feita pelo painel de acessibilidade.
 
 | Casa | Valor `data-theme` | Brasão/animal | Paleta |
@@ -491,9 +493,11 @@ O `application.yaml` contém a URL JDBC do pooler Supabase. Verifique se ela cor
 
 O envio de e-mail é realizado por `EmailDeliveryService`, utilizando `spring-boot-starter-mail`.
 
-### Exemplo de configuração SMTP genérica
+### Configuração padrão e variáveis de ambiente
 
-Configure as variáveis de ambiente no sistema operacional ou na configuração de execução da IDE:
+O projeto agora usa Gmail SMTP como padrão (`smtp.gmail.com:587`, autenticação e STARTTLS ativados). Para outro provedor, sobrescreva `MAIL_HOST`, `MAIL_PORT`, `MAIL_SMTP_AUTH` e `MAIL_SMTP_STARTTLS`.
+
+Configure as variáveis de ambiente no sistema operacional, no Render ou na configuração de execução da IDE:
 
 ```env
 MAIL_HOST=smtp.seuprovedor.com
@@ -505,6 +509,8 @@ MAIL_SMTP_STARTTLS=true
 APP_MAIL_FROM=seu-endereco@exemplo.com
 APP_BASE_URL=http://localhost:8080
 ```
+
+`MAIL_USERNAME`, `MAIL_PASSWORD` e `APP_MAIL_FROM` precisam ser definidos com credenciais válidas. Para Gmail, use uma senha de app. Sem essas variáveis, a aplicação não consegue autenticar no servidor SMTP e o envio falhará.
 
 Os valores acima são exemplos. Consulte a documentação do provedor de e-mail para obter host, porta e método de autenticação corretos. Para Gmail, normalmente é necessário utilizar uma senha de app, quando disponível para a conta, e não a senha normal de login.
 
