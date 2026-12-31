@@ -7,9 +7,7 @@
 [data-theme=ember]{--bg0:#12060a;--bg1:#2e0e13;--accent:#b3202a;--metal:#e0b04a;--on:#fff}
 [data-theme=violet]{--bg0:#060b1a;--bg1:#10213f;--accent:#3f6fd0;--metal:#b98748;--on:#fff}
 [data-theme=ocean]{--bg0:#0e0c07;--bg1:#241f10;--accent:#e9b824;--metal:#f0d060;--on:#1a1405}
-[data-mode=light]{--ink:#2b2117;--muted:#5d4e3a;--panel:rgba(250,242,222,.9);--field:rgba(255,255,255,.7);--bg0:#e6d8b6;--bg1:#f6ecd2}
 [data-contrast=high]{--ink:#fff;--muted:#fff;--line:#fff;--panel:#000;--field:#000}
-[data-mode=light][data-contrast=high]{--ink:#000;--muted:#000;--line:#000;--panel:#fff;--field:#fff}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:var(--serif);color:var(--ink);background:var(--bg0);line-height:1.6;display:flex;flex-direction:column}
 button,input{font:inherit;color:inherit}
@@ -26,7 +24,6 @@ button,input{font:inherit;color:inherit}
 .tree{position:absolute;bottom:0;background:#020504;background-image:radial-gradient(circle at 30% 30%,#ffcf6a 0 3px,transparent 4px),radial-gradient(circle at 62% 52%,#ffcf6a 0 3px,transparent 4px),radial-gradient(circle at 40% 70%,#ffcf6a 0 3px,transparent 4px)}
 .tree-left{left:0;width:min(22vw,300px);height:64vh;clip-path:polygon(0 100%,0 46%,10% 46%,10% 34%,16% 34%,16% 14%,25% 0,34% 14%,34% 34%,42% 34%,42% 50%,60% 50%,60% 26%,68% 8%,76% 26%,76% 56%,100% 56%,100% 100%)}
 .tree-right{right:0;width:min(26vw,360px);height:52vh;clip-path:polygon(0 100%,0 60%,14% 60%,14% 38%,22% 10%,30% 38%,30% 52%,48% 52%,48% 30%,56% 0,64% 30%,64% 44%,82% 44%,82% 24%,90% 6%,98% 24%,100% 24%,100% 100%)}
-[data-mode=light] .tree{opacity:.2}
 .firefly{position:absolute;width:9px;height:28px;border-radius:2px;background:linear-gradient(90deg,#d9cfa8,#fff5d2);animation:bob 5s ease-in-out infinite alternate}
 .firefly::before{content:"";position:absolute;left:50%;top:-15px;width:9px;height:15px;transform:translateX(-50%);border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(#fff 15%,#ffc24d 50%,transparent 75%);filter:drop-shadow(0 0 8px #ffb02e);animation:flicker 1.3s infinite alternate}
 .firefly-one{left:9%;top:30%}.firefly-two{left:72%;top:22%;animation-delay:-2s}.firefly-three{left:46%;top:58%;animation-delay:-3.5s}
@@ -49,7 +46,6 @@ button,input{font:inherit;color:inherit}
 @keyframes breathe{to{transform:translateX(-50%) scale(1.05);opacity:.12}}
 /* Topo */
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0007,transparent)}
-[data-mode=light] .topbar{background:none}
 .brand{font:700 1.5rem 'Cinzel Decorative',var(--disp);color:var(--ink);text-decoration:none;display:flex;gap:10px;align-items:center}.brand span span{color:var(--metal)}.brand-mark{color:var(--accent)}
 .topbar-actions{display:flex;gap:12px;align-items:center}
 .realm-label{display:flex;align-items:center;gap:8px;font-style:italic;color:var(--muted)}
@@ -116,7 +112,6 @@ label{display:block;margin:14px 0 6px;font-family:var(--disp);font-size:.9rem}.l
 .submit-button{width:100%;margin-top:22px;padding:13px;display:flex;justify-content:center;gap:10px;font:700 1rem var(--disp);cursor:pointer;color:var(--on);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 85%,#fff),var(--accent));border:1px solid var(--metal);border-radius:6px;box-shadow:0 4px 18px color-mix(in srgb,var(--accent) 50%,transparent);transition:transform .15s,filter .2s}
 .submit-button:hover{filter:brightness(1.12);transform:translateY(-1px)}.submit-button:disabled{opacity:.6;cursor:wait}
 .form-feedback{min-height:1.5em;margin:10px 0 0;text-align:center}.form-feedback.is-error{color:#ff8a8f}.form-feedback.is-ok{color:#8fe3a8}
-[data-mode=light] .form-feedback.is-error{color:#a3121a}[data-mode=light] .form-feedback.is-ok{color:#14632f}
 .switch-hint{text-align:center;color:var(--muted);margin:14px 0 0}.switch-hint button{background:none;border:0;padding:0;color:var(--metal);text-decoration:underline;cursor:pointer}
 .avatar-picker-row{display:flex;align-items:center;gap:14px}
 .avatar-picker{position:relative;flex:0 0 74px;width:74px;height:74px;margin:0;display:grid;place-items:center;overflow:visible;border:2px solid var(--metal);border-radius:50%;background:var(--field);cursor:pointer;font-size:1.8rem}
