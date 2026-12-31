@@ -16,7 +16,10 @@ public class EmailDeliveryService {
     public EmailDeliveryService(JavaMailSender mailSender, @Value("${app.mail.from:${spring.mail.username:}}") String from, @Value("${app.base-url:http://localhost:8080}") String baseUrl) {
         this.mailSender = mailSender;
         this.from = from;
-        this.baseUrl = baseUrl.replaceAll("/$", "");
+        this.baseUrl = baseUrl == null ? "" : baseUrl.trim().replaceAll("/+$", "");
+        if (this.baseUrl.isBlank()) {
+            throw new IllegalStateException("Configure APP_BASE_URL com o endereço público da aplicação.");
+        }
     }
 
     public void sendVerification(String email, String name, String token) {
