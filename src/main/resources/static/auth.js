@@ -32,7 +32,6 @@
     const KEY = {
       theme: 'hb-theme',
       font: 'hb-font',
-      mode: 'hb-mode',
       contrast: 'hb-contrast',
       color: 'hb-color'
     };
@@ -120,23 +119,11 @@
       store.set(KEY.font, font);
     }
 
-    function applyMode(light) {
-      if (light) {
-        root.dataset.mode = 'light';
-      } else {
-        delete root.dataset.mode;
-      }
-
-      const btn = $('#appearance-toggle');
-
-      if (btn) {
-        btn.setAttribute('aria-pressed', String(light));
-        btn.textContent = light
-            ? 'Ativar modo escuro'
-            : 'Ativar modo claro';
-      }
-
-      store.set(KEY.mode, light ? 'light' : null);
+    // A tela inicial permanece sempre no tema escuro.
+    // Limpa também a preferência clara antiga salva em versões anteriores.
+    function applyDarkMode() {
+      delete root.dataset.mode;
+      store.set('hb-mode', null);
     }
 
     function applyContrast(high) {
@@ -161,7 +148,7 @@
     // Restaurar preferências
     applyTheme(store.get(KEY.theme));
     applyFont(store.get(KEY.font));
-    applyMode(store.get(KEY.mode) === 'light');
+    applyDarkMode();
     applyContrast(store.get(KEY.contrast) === '1');
     applyColor(store.get(KEY.color));
 
@@ -186,10 +173,6 @@
 
     $('#reset-generic-color')?.addEventListener('click', () =>
         applyColor('')
-    );
-
-    $('#appearance-toggle')?.addEventListener('click', () =>
-        applyMode(root.dataset.mode !== 'light')
     );
 
     $('#contrast-toggle')?.addEventListener('click', () =>
