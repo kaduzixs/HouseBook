@@ -17,6 +17,8 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +28,7 @@ import java.util.Optional;
 @Tag(name = "Conta e autenticação", description = "Cadastro, login, sessão, perfil e token CSRF.")
 @RequestMapping("/user")
 public class UserController {
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
     private final UserService userService;
 
     public UserController(UserService userService) {
@@ -68,8 +71,10 @@ public class UserController {
             return ResponseEntity.badRequest().body(ex.getMessage());
         }
         catch (RuntimeException ex) {
+            // Mantém a resposta genérica para o navegador, mas registra a causa real no Render.
+            log.error("Falha no cadastro ou no envio do e-mail de confirmação.", ex);
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .body("Não foi possível enviar o e-mail de confirmação. Verifique a configuração SMTP e tente novamente.");
+                    .body("Não foi possível enviar o e-mail de confirmação. Verifique os logs do servidor para identificar a causa.");
         }
     }
 
@@ -89,7 +94,9 @@ public class UserController {
             userService.solicitarRedefinicao(email);
             return ResponseEntity.ok("Se houver uma conta para esse endereço, enviaremos um link de redefinição.");
         } catch (RuntimeException ex) {
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Não foi possível enviar o e-mail agora. Tente novamente mais tarde.");
+            // O mesmo serviço SMTP é usado no cadastro e na recuperação de senha.
+            log.error("Falha ao solicitar redefinição de senha ou enviar o e-mail.", ex);
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Não foi possível enviar o e-mail agora. Verifique os logs do servidor.");
         }
     }
 
