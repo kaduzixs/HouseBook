@@ -151,7 +151,7 @@ import org.springframework.dao.DataIntegrityViolationException;
             System.out.println("ALERTA: O banco aceitou um usuário com nome vazio!");
         }
     }
-    ed
+
     private UserRepository userRepository;
 
     @Autowired
