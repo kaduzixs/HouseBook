@@ -22,7 +22,7 @@ O projeto, cujo nome técnico/repositório é **HouseBook**, oferece cadastro e 
 10. [Segurança](#10-segurança)
 11. [Limitação de requisições](#11-limitação-de-requisições-rate-limiting)
 12. [Configuração local](#12-configuração-local)
-13. [Configuração de e-mail SMTP](#13-configuração-de-e-mail-smtp)
+13. [Configuração de e-mail pelo Resend](#13-configuração-de-e-mail-pelo-resend)
 14. [Execução e build](#14-execução-e-build)
 15. [Docker](#15-docker)
 16. [Testes](#16-testes)
@@ -89,7 +89,7 @@ O frontend é servido pelo próprio Spring Boot a partir de `src/main/resources/
 | H2 | Banco em memória usado nos testes |
 | BCrypt | Hash de senhas |
 | Jakarta Validation | Validação de requisições |
-| Spring Mail | Envio de confirmação e recuperação de senha |
+| Resend API (HTTPS) | Envio de confirmação e recuperação de senha |
 | Maven | Dependências, testes e empacotamento |
 | springdoc-openapi 3.0.1 | Geração de documentação OpenAPI/Swagger |
 | HTML5, CSS3 e JavaScript | Frontend sem framework JavaScript |
@@ -431,7 +431,7 @@ Medidas implementadas no código:
 ### Cuidados para produção
 
 - Use HTTPS e defina `SESSION_COOKIE_SECURE=true`.
-- Mantenha credenciais de banco e SMTP em variáveis de ambiente ou secret manager.
+- Mantenha credenciais de banco e da API de e-mail em variáveis de ambiente ou secret manager.
 - Defina `APP_BASE_URL` com o domínio HTTPS real.
 - Se a aplicação estiver atrás de proxy, habilite `TRUST_PROXY=true` somente quando `X-Forwarded-For` for controlado por um proxy confiável.
 - Revise política de backup, logs, monitoramento, atualização de dependências e migrações do banco.
@@ -464,7 +464,7 @@ Além do filtro HTTP, `UserService` possui controle de tentativas de login por e
 - JDK 17 instalado e configurado.
 - PostgreSQL acessível (o padrão do projeto utiliza Supabase).
 - Acesso à internet para baixar dependências Maven e consultar serviços externos.
-- Servidor SMTP configurado para testar envio real de mensagens.
+- Chave e remetente Resend configurados para testar envio real de mensagens.
 
 O Maven Wrapper está incluído (`mvnw` para Linux/macOS e `mvnw.cmd` para Windows), portanto não é necessário instalar o Maven separadamente se o wrapper conseguir baixar sua distribuição.
 
@@ -489,49 +489,23 @@ O Maven Wrapper está incluído (`mvnw` para Linux/macOS e `mvnw.cmd` para Windo
 
 O `application.yaml` contém a URL JDBC do pooler Supabase. Verifique se ela corresponde ao seu projeto e à região correta antes de executar.
 
-## 13. Configuração de e-mail SMTP
+## 13. Configuração de e-mail pelo Resend
 
-O envio de e-mail é realizado por `EmailDeliveryService`, utilizando `spring-boot-starter-mail`.
+O envio de confirmação de cadastro e recuperação de senha utiliza a API HTTPS do Resend (`https://api.resend.com/emails`). Assim, a aplicação não depende de SMTP nem das portas 465/587, que são bloqueadas nos serviços gratuitos do Render.
 
-### Configuração padrão e variáveis de ambiente
+Configure estas variáveis no ambiente do serviço (Render → Environment):
 
-O projeto agora usa Gmail SMTP como padrão (`smtp.gmail.com:587`, autenticação e STARTTLS ativados). Para outro provedor, sobrescreva `MAIL_HOST`, `MAIL_PORT`, `MAIL_SMTP_AUTH` e `MAIL_SMTP_STARTTLS`.
+| Variável | Valor |
+|---|---|
+| `RESEND_API_KEY` | Chave secreta criada em https://resend.com/api-keys (começa com `re_`) |
+| `RESEND_FROM` | Remetente autorizado no Resend, por exemplo `HouseBook <nao-responda@seudominio.com.br>` |
+| `APP_BASE_URL` | URL pública da aplicação, por exemplo `https://housebook-0xes.onrender.com` |
 
-Configure as variáveis de ambiente no sistema operacional, no Render ou na configuração de execução da IDE:
+Para testes iniciais, o Resend disponibiliza `onboarding@resend.dev`, mas esse remetente de teste só pode enviar para o endereço de e-mail da própria conta Resend. Para enviar mensagens a outros usuários, adicione e verifique um domínio em https://resend.com/domains e use um endereço desse domínio em `RESEND_FROM`.
 
-```env
-MAIL_HOST=smtp.seuprovedor.com
-MAIL_PORT=587
-MAIL_USERNAME=seu-endereco@exemplo.com
-MAIL_PASSWORD=sua-senha-de-aplicativo
-MAIL_SMTP_AUTH=true
-MAIL_SMTP_STARTTLS=true
-APP_MAIL_FROM=seu-endereco@exemplo.com
-APP_BASE_URL=http://localhost:8080
-```
+Não coloque a chave da API no código-fonte, no Git ou em mensagens. Armazene-a somente nas variáveis de ambiente/segredos do Render. Depois de salvar as variáveis, faça um novo deploy e confira os logs do serviço.
 
-`MAIL_USERNAME`, `MAIL_PASSWORD` e `APP_MAIL_FROM` precisam ser definidos com credenciais válidas. Para Gmail, use uma senha de app. Sem essas variáveis, a aplicação não consegue autenticar no servidor SMTP e o envio falhará.
-
-Os valores acima são exemplos. Consulte a documentação do provedor de e-mail para obter host, porta e método de autenticação corretos. Para Gmail, normalmente é necessário utilizar uma senha de app, quando disponível para a conta, e não a senha normal de login.
-
-### Gmail (orientação geral)
-
-1. Ative a verificação em duas etapas na conta Google, se ainda não estiver ativa.
-2. Gere uma senha de app nas configurações de segurança da Conta Google, se a opção estiver disponível.
-3. Configure `MAIL_HOST=smtp.gmail.com` e `MAIL_PORT=587`.
-4. Defina `MAIL_USERNAME` e `APP_MAIL_FROM` com o endereço Gmail remetente.
-5. Defina `MAIL_PASSWORD` com a senha de app.
-6. Configure `MAIL_SMTP_AUTH=true` e `MAIL_SMTP_STARTTLS=true`.
-7. Reinicie a aplicação e teste o cadastro com um endereço de e-mail que você consiga acessar.
-
-Nunca coloque a senha de app diretamente no Git, README, ZIP compartilhado ou código-fonte. Se uma credencial real tiver sido incluída em um arquivo compartilhado, revogue-a e gere outra.
-
-### Links gerados
-
-- Confirmação: `/user/verify-email?token=...` — validade de 24 horas.
-- Recuperação: `/?resetToken=...` — validade de 30 minutos.
-
-Em produção, `APP_BASE_URL` deve ser o domínio público com HTTPS. O valor `localhost` só é adequado para desenvolvimento local.
+As variáveis antigas `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS` e `APP_MAIL_FROM` não são mais utilizadas.
 
 ## 14. Execução e build
 
@@ -657,7 +631,7 @@ Clientes HTTP e Swagger podem exigir configuração para compartilhar cookies en
 
 ## 18. Limitações conhecidas e recomendações
 
-- O envio real de mensagens depende de SMTP válido e de configuração correta do remetente.
+- O envio real de mensagens depende de uma chave Resend válida e de um remetente autorizado.
 - O e-mail é validado por formato e depois confirmado por link; a validação sintática, sozinha, não comprova que uma caixa postal existe.
 - O token de confirmação expira em 24 horas. O fluxo atual não expõe endpoint público de reenvio de confirmação; se o link expirar, será necessário implementar um fluxo de reenvio/suporte.
 - O rate limiting é mantido em memória e não é compartilhado entre instâncias.
@@ -669,7 +643,7 @@ Clientes HTTP e Swagger podem exigir configuração para compartilhar cookies en
 
 Melhorias recomendadas:
 
-1. Implementar testes de integração para todo o ciclo de confirmação e recuperação de e-mail com servidor SMTP simulado.
+1. Implementar testes de integração para todo o ciclo de confirmação e recuperação de e-mail com chamadas à API Resend simuladas.
 2. Criar fluxo seguro de reenvio de confirmação de e-mail.
 3. Adotar migrações com Flyway ou Liquibase.
 4. Utilizar rate limiting distribuído se houver múltiplas instâncias.
